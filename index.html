@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대한민국 여행지도</title>
+<meta name="claude:search" content="전국 229개 시군구를 다녀올 때마다 색칠해 나가는 대한민국 여행 정복 지도입니다. 여행을 다녀오면 간 곳, 본 것, 먹은 것, 소감과 사진을 기록하고, 추천 여행지와 당일치기·1박 2일·2박 3일 일정, 월별 계획도 볼 수 있습니다. 손으로 그린 듯한 파스텔 하늘색 바다와 연두빛 시군구 지도에 다녀온 지역이 초록으로 칠해지고, 도별 진행 막대와 폴라로이드 사진 앨범이 이어집니다. 색칠 지도, 여행 일기, 방문 기록장.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf4,#13221f);--paper:light-dark(#fffefa,#182b28);--ink:light-dark(#29433f,#e3eee9);--mute:light-dark(#6f8781,#9db3ad);
+--sky:light-dark(#d7ecf2,#16323a);--sea:light-dark(#cfe6ee,#183a44);--sea2:light-dark(#bfdde8,#1d4450);--ripple:light-dark(#e3f2f6,#21505c);--ripple2:light-dark(#b3d6e3,#2a5d6a);
+--land:light-dark(#f6f4e6,#27423d);--edge:light-dark(#d9d4bd,#3a5a53);--pedge:light-dark(#9fb4a3,#5f8378);
+--line:light-dark(#e5e6da,#2a3f3b);--card:light-dark(#f2f6ee,#1c322e);
+--v1:light-dark(#a7dbb5,#4f8f6c);--v2:light-dark(#72c093,#6fb38c);--vt:light-dark(#2f5d45,#e9f6ee);--dr:light-dark(#bfe0f0,#3f6f86);
+--day:#f2c46d;--n1:#76addb;--n2:#b493d6;--acc:light-dark(#4d9bc4,#7fbfe0);--accink:#fff;--grn:light-dark(#5fae84,#7cc79c);
+--hand:"Gaegu","Gowun Dodum",cursive;--r:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--sky);color:var(--ink);padding-top:20px;padding-bottom:16px;display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between;border-bottom:2px dashed light-dark(#a9cfdc,#2f5c68)}
+h1{font-family:var(--hand);font-size:clamp(38px,6vw,54px);line-height:1;margin:0;font-weight:700;color:light-dark(#2e6b73,#cfeaf0)}
+header p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end}
+.stat b{display:block;font-family:var(--hand);font-size:40px;line-height:.9;font-weight:700;color:light-dark(#2f6f57,#bfe8cf)}
+.stat b i{font-style:normal;font-size:18px;color:var(--mute);font-weight:400}
+.stat span{font-size:13px;color:var(--mute)}
+.cta{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid light-dark(#2f6f57,#7cc79c);background:var(--grn);color:#fff;font-weight:700;cursor:pointer;font-size:16px;box-shadow:3px 3px 0 light-dark(#2f6f57,#0c1a17)}
+.cta:active{transform:translate(2px,2px);box-shadow:1px 1px 0 light-dark(#2f6f57,#0c1a17)}
+.prog{height:10px;border-radius:6px;background:light-dark(#fff,#13221f);border:1.5px solid light-dark(#9fc9b0,#3c6b58);margin-top:6px;overflow:hidden;width:150px}
+.prog i{display:block;height:100%;background:var(--v2)}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);background:var(--sea)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#mapwrap{position:relative;background:var(--sea);padding:8px}
+.mapbar{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:1;right:12px;pointer-events:none}
+.mapbar>*{pointer-events:auto}
+.mchip{min-height:38px;border-radius:999px;border:1.5px solid light-dark(#8fbfd0,#4d8090);background:var(--paper);color:var(--ink);padding:0 14px;cursor:pointer;font-size:14px}
+.mchip[aria-pressed=true]{background:light-dark(#2e6b73,#cfeaf0);color:var(--paper);border-color:transparent}
+.hint{background:var(--acc);color:#fff;border-radius:999px;padding:7px 14px;font-size:14px}
+#map{display:block;width:100%;height:auto;max-height:calc(100vh - 110px)}
+#map .h1{fill:var(--ripple2);stroke:var(--ripple2);stroke-width:17;stroke-linejoin:round}
+#map .h2{fill:var(--sea);stroke:var(--sea);stroke-width:14;stroke-linejoin:round}
+#map .h3{fill:var(--ripple);stroke:var(--ripple);stroke-width:8;stroke-linejoin:round}
+#map .rg{fill:var(--land);stroke:var(--edge);stroke-width:.5;cursor:pointer}
+#map .rg:hover{fill:light-dark(#fffde9,#335650)}
+#map .rg.v1{fill:var(--v1)}#map .rg.v2{fill:var(--v2)}
+#map .rg.dr{fill:var(--dr)}
+#map .rg.sel{stroke:var(--ink);stroke-width:1.8}
+#map .pvl{fill:none;stroke:var(--pedge);stroke-width:1;stroke-linejoin:round;pointer-events:none}
+#map .coast{fill:none;stroke:light-dark(#6f9aa3,#7fb0b8);stroke-width:1.1;stroke-linejoin:round;pointer-events:none}
+#map .mk{cursor:pointer}
+#map .mk circle.d{stroke:var(--paper);stroke-width:1.8}
+#map .mk.sel circle.d{stroke:var(--ink);stroke-width:2.4}
+#map text{font-family:var(--hand);font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+#map text.big{font-size:16px}
+#map text.rl{font-size:11px;fill:var(--vt);stroke:var(--v1);stroke-width:2px}
+#map text.seat{font-size:22px;font-weight:400;fill:light-dark(#86b4c4,#5d93a3);stroke:none;letter-spacing:.3em}
+#map .rose{stroke:light-dark(#6f9aa3,#7fb0b8);fill:none;stroke-width:1.2}
+.side{background:var(--paper);display:flex;flex-direction:column;max-height:calc(100vh - 100px);min-height:600px;border-left:2px dashed light-dark(#a9cfdc,#2f5c68)}
+@media(max-width:860px){.side{max-height:none;min-height:0;border-left:0;border-top:2px dashed light-dark(#a9cfdc,#2f5c68)}.tabs{position:sticky;top:0;z-index:2;background:var(--paper)}}
+.tabs{display:flex;gap:6px;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:none;cursor:pointer;color:var(--mute);font-size:15px}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--card);font-weight:700}
+.pane{overflow:auto;flex:1}
+.pad{padding:16px}
+.filters{padding:12px 16px 10px;border-bottom:1.5px solid var(--line);display:grid;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:0 12px;min-height:36px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:light-dark(#dcefe2,#2c5444);border-color:light-dark(#9fd0b1,#4f8f6c);color:var(--ink);font-weight:700}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none;border:1.5px solid light-dark(rgba(41,67,63,.25),rgba(255,255,255,.3))}
+input[type=search],input[type=text],input[type=date],textarea,select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px}
+textarea{min-height:76px;resize:vertical}
+h2.t{margin:0;font-family:var(--hand);font-size:32px;line-height:1.05;color:light-dark(#2e6b73,#cfeaf0)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--mute);font-size:14px;margin:6px 0 10px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:13px;background:light-dark(#e6f2f6,#1f3d45);border-radius:999px;padding:2px 10px}
+.lab{font-size:13px;color:var(--mute);display:block;margin:12px 0 4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer}
+.btn.pri{background:var(--grn);border-color:var(--grn);color:#fff;font-weight:700}
+.btn.on.want{background:#fbe3ae;border-color:#f2c46d;color:#4a3700}
+.btn.warn{color:#b5523d;border-color:#efc3b8}
+.btn.sm{min-height:36px;font-size:14px;padding:0 12px}
+a.ext{color:var(--acc);font-size:14px}
+.months{font-size:13px;display:flex;gap:3px;margin:4px 0}
+.months span{flex:1;text-align:center;padding:2px 0;border-radius:6px;background:var(--line);color:var(--mute)}
+.months span.b{background:light-dark(#a9d6e8,#3f6f86);color:var(--ink);font-weight:700}
+ul.ls{margin:0;padding:0;list-style:none}
+ul.ls li>button{width:100%;text-align:left;border:0;border-bottom:1.5px dashed var(--line);background:none;padding:10px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;cursor:pointer;min-height:54px}
+ul.ls li>button:hover,ul.ls li>button.sel{background:var(--card)}
+.nm{font-weight:700}
+.sub{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.st{font-size:13px;color:var(--grn);white-space:nowrap;font-weight:700}
+.cnt{padding:8px 16px;font-size:13px;color:var(--mute);border-bottom:1.5px solid var(--line)}
+.thumb{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--card);display:block}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:6px}
+.ph figure{margin:0;position:relative}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:var(--line)}
+.ph figure button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:12px 0}
+.gal img{flex:none;width:min(100%,420px);aspect-ratio:4/3;object-fit:cover;border-radius:6px;scroll-snap-align:start;background:var(--line);border:6px solid #fff;box-shadow:0 2px 6px rgba(41,67,63,.18)}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.rchip{display:inline-flex;align-items:center;gap:4px;background:var(--v1);color:var(--vt);border:0;border-radius:999px;padding:0 6px 0 12px;min-height:34px;font-size:14px;font-weight:700}
+.rchip button{border:0;background:none;width:28px;height:28px;cursor:pointer;color:inherit;font-size:16px}
+.sugg{border:1.5px solid var(--line);border-radius:12px;margin-top:4px;overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:var(--paper);min-height:42px;padding:0 12px;cursor:pointer}
+.stars{display:flex;gap:2px}
+.stars button{width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:light-dark(#dcdcc8,#3a4f4a);font-family:system-ui,sans-serif}
+.stars button.on{color:#f2c46d}
+.empty{padding:28px 16px;color:var(--mute);text-align:center}
+.qa h4{margin:14px 0 2px;font-family:var(--hand);font-size:20px;color:light-dark(#2f6f57,#bfe8cf);font-weight:700}
+.qa p{margin:0;white-space:pre-wrap}
+.note{font-size:13px;color:var(--mute)}
+section.sec{padding-top:clamp(28px,4vw,48px);padding-bottom:clamp(20px,3vw,32px)}
+section.sec:nth-of-type(2){background:light-dark(#eef6f0,#16271f)}
+section.sec h2{font-family:var(--hand);font-size:clamp(30px,4vw,40px);line-height:1.05;margin:0 0 4px;color:light-dark(#2e6b73,#cfeaf0)}
+section.sec>p{margin:0 0 16px;color:var(--mute)}
+.bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 28px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.6em;align-items:center;gap:10px;font-size:15px}
+.bar .tr{height:14px;border-radius:8px;background:var(--paper);border:1.5px solid light-dark(#cfe3d5,#2f5444);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--v2)}
+.bar b{font-weight:700}.bar small{color:var(--mute);text-align:right;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.mc{border:1.5px solid var(--line);border-radius:var(--r);padding:12px;min-height:118px;background:var(--paper)}
+.mc h3{margin:0 0 6px;font-family:var(--hand);font-size:24px;line-height:1.1;display:flex;justify-content:space-between;align-items:baseline}
+.mc h3 small{font-family:"Gowun Dodum",sans-serif;font-size:13px;color:var(--mute);font-weight:400}
+.mc.has{background:light-dark(#dcefe2,#24473a);border-color:light-dark(#a8d6b8,#3f7a5e)}
+.pl{display:flex;flex-wrap:wrap;gap:6px}
+.pl button{border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;min-height:32px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--ink)}
+.mc .sug{font-size:13px;color:var(--mute);margin-bottom:4px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.ac{border:0;padding:10px 10px 4px;text-align:left;background:#fff;color:#29433f;border-radius:4px;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 3px 10px rgba(41,67,63,.15);transform:rotate(-1deg)}
+.ac:nth-child(even){transform:rotate(1.2deg)}
+.ac .cv{aspect-ratio:4/3;background:linear-gradient(160deg,#cfe6ee,#dcefe2);display:flex;align-items:center;justify-content:center;color:#6f8781;font-size:14px}
+.ac .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.ac div.tx{padding:8px 2px 8px}
+.ac b{display:block;font-family:var(--hand);font-size:22px;line-height:1.1}
+.ac span{font-size:13px;color:#6f8781}
+footer{padding-top:16px;padding-bottom:28px;color:var(--mute);font-size:13px}
+#sync{font-size:13px;color:var(--mute)}
+label.btn{display:inline-flex;align-items:center}
+.grp{border:1.5px solid var(--line);border-radius:var(--r);padding:4px 14px 14px;margin-top:14px;background:var(--paper)}
+.grp.e{background:var(--bg)}
+.grp h3{font-family:var(--hand);font-size:22px;margin:8px 0 0;color:light-dark(#2f6f57,#bfe8cf)}
+.grp h4{margin:12px 0 2px;font-size:13px;color:var(--mute);font-weight:400}
+.grp p{margin:4px 0;white-space:pre-wrap}
+.prow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:6px;margin-bottom:6px;align-items:center}
+.tl{list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:2px dashed light-dark(#a9cfdc,#2f5c68)}
+.tl li{margin:0 0 8px;display:flex;gap:10px}.tl b{font-family:var(--hand);font-size:18px;min-width:3.4em;color:light-dark(#2e6b73,#cfeaf0)}
+.costin{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.costin label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+.costin input{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);font-size:16px;color:var(--ink)}
+.cost div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-weight:700}.tot b{font-family:var(--hand);font-size:24px;color:light-dark(#2f6f57,#bfe8cf)}
+img.best{width:100%;aspect-ratio:4/3;object-fit:cover;border:8px solid #fff;border-bottom-width:28px;border-radius:3px;box-shadow:0 3px 10px rgba(41,67,63,.18);margin:10px 0 4px;transform:rotate(-.8deg);display:block}
+p.one{font-family:var(--hand);font-size:22px;line-height:1.3;margin:8px 0;color:light-dark(#2e6b73,#cfeaf0)}
+.ph figure.best img{outline:3px solid #f2c46d;outline-offset:-3px}
+.ph figure .cvb{left:4px;right:auto;color:#fff}.ph figure .cvb[aria-pressed=true]{background:#f2c46d;color:#4a3700}
+.ac i{display:block;font-style:normal;font-family:var(--hand);font-size:17px;line-height:1.25;margin:2px 0 4px;color:#2e6b73}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.ac{transform:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d7ecf2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="여행지도">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+<header class="band">
+ <div>
+  <h1>대한민국 여행지도</h1>
+  <p>전국 시군구 정복 프로젝트 · 혼자 떠나는 배낭여행 <span id="sync"></span></p>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="sReg">0<i> / 229</i></b><div class="prog"><i id="sBar" style="width:0"></i></div><span>정복한 시군구</span></div>
+  <div class="stat"><b id="sLog">0</b><span>여행 기록</span></div>
+  <div class="stat"><b id="sPh">0</b><span>사진</span></div>
+  <button class="cta" id="newLog">+ 여행 기록하기</button>
+ </div>
+</header>
+<main>
+ <div id="mapwrap">
+  <div class="mapbar"><button class="mchip" id="tPl" aria-pressed="true">추천 여행지 표시</button><span class="hint" id="hint" hidden>지도에서 다녀온 시군구를 눌러 추가하세요</span></div>
+  <svg id="map" viewBox="0 0 612 572" role="img" aria-label="대한민국 시군구 지도"><text x="306" y="286" text-anchor="middle" style="fill:var(--ink);stroke:none">지도 불러오는 중…</text></svg>
+ </div>
+ <div class="side">
+  <div class="tabs" role="tablist">
+   <button role="tab" data-tab="region" id="tbRegion">지역</button>
+   <button role="tab" data-tab="places" id="tbPlaces">추천 여행지</button>
+   <button role="tab" data-tab="logs" id="tbLogs">여행 기록</button>
+  </div>
+  <div class="pane" id="pane"></div>
+ </div>
+</main>
+<section class="sec band">
+ <h2>도별 정복 현황</h2>
+ <p>여행 기록에 시군구를 넣으면 지도와 막대가 함께 채워져요.</p>
+ <div class="bars" id="bars"></div>
+</section>
+<section class="sec band">
+ <h2>여행 앨범</h2>
+ <p>다녀온 여행이 사진과 함께 여기에 쌓여요.</p>
+ <div class="album" id="album"></div>
+</section>
+<section class="sec band">
+ <h2 id="planTitle">2027년 월별 여행 계획</h2>
+ <p>추천 여행지에서 달을 정하면 채워져요. 빈 달에는 그 계절에 좋은 곳을 추천해 드려요.</p>
+ <div class="grid" id="months"></div>
+</section>
+<section class="sec band" id="backup">
+ <h2>백업</h2>
+ <p id="bkDesc">여행 기록, 색칠한 지역, 계획, 사진을 파일 하나로 저장해요. 나중에 독립 앱으로 옮길 때 이 파일을 가져오면 돼요.</p>
+ <div class="acts"><button class="btn pri" id="bkOut">백업 파일 내보내기</button><label class="btn" id="bkInL" hidden>백업 파일 가져오기<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
+ <p class="note" id="bkMsg" aria-live="polite"></p>
+</section>
+<footer class="band">시군구 경계는 통계청 2013년 자료를 바탕으로 현재 기초자치단체 229곳(세종·제주시·서귀포시 포함)에 맞춰 합쳤어요. 이동시간은 서울 기준 대중교통 대략값이에요.</footer>
+<script>
+const PLACES=[
+["ganghwa","강화도","인천",37.71,126.49,"day","버스 1시간 40분",["역사","바다","노을"],[4,5,9,10],"고인돌, 전등사, 동막해변 노을","고려 궁지와 고인돌, 갯벌 너머 노을까지 하루에 담기 좋은 섬."],
+["suwon","수원 화성","경기",37.287,127.012,"day","지하철 1시간",["역사","야경","골목"],[4,5,9,10],"방화수류정 야경, 성곽길, 행궁동","성곽을 한 바퀴 걷고 행궁동 골목에서 쉬다가 방화수류정 야경으로 마무리."],
+["incheon","인천 개항장","인천",37.474,126.618,"day","지하철 1시간",["골목","역사","음식"],[3,4,5,10,11],"차이나타운 계단, 동화마을, 개항장 거리","근대 건물과 차이나타운이 붙어 있어 골목 스냅 연습하기 좋은 곳."],
+["yangpyeong","양평 두물머리","경기",37.545,127.317,"day","경의중앙선 1시간",["강·호수","일출"],[4,5,10,11],"두물머리 물안개, 세미원 연꽃","새벽 물안개가 유명한 강변. 첫차 타고 가서 일출 사진을 노려볼 만해요."],
+["gapyeong","가평 남이섬","경기",37.79,127.525,"day","ITX 1시간 10분",["숲","계절"],[4,5,10,11],"메타세쿼이아길, 은행나무길","계절마다 색이 바뀌는 나무길. 가을 단풍 시즌이 가장 사진발 좋아요."],
+["chuncheon","춘천","강원",37.881,127.73,"day","ITX 1시간 10분",["강·호수","음식"],[5,6,9,10],"소양강 스카이워크, 공지천, 김유정역","호수 도시 산책과 닭갈비·막국수. 서울에서 가장 쉬운 강원도."],
+["paju","파주 DMZ·헤이리","경기",37.79,126.7,"day","버스 1시간 20분",["역사","건축"],[4,5,9,10],"임진각, 헤이리 예술마을, 출판도시","분단의 풍경과 건축가들이 지은 마을을 함께 볼 수 있어요."],
+["cheongju","청주","충북",36.642,127.489,"day","고속버스 1시간 40분",["골목","역사"],[4,5,10],"수암골 벽화마을, 청남대 가로수길","벽화 골목과 대통령 별장 청남대. 가볍게 다녀오기 좋은 도시."],
+["daejeon","대전","대전",36.351,127.385,"day","KTX 1시간",["음식","도시"],[3,4,5,10,11],"대동하늘공원, 소제동 철도관사촌","빵집 투어와 소제동 오래된 골목. KTX로 반나절이면 충분해요."],
+["asan","아산 외암마을","충남",36.73,127.02,"day","전철 1시간 40분",["마을","계절"],[10,11],"곡교천 은행나무길, 외암민속마을 돌담","가을 은행나무길이 압권. 돌담 마을까지 한 번에 묶을 수 있어요."],
+["seosan","서산 해미·개심사","충남",36.713,126.548,"day","고속버스 1시간 50분",["역사","사찰","계절"],[4,9,10],"해미읍성, 개심사 청벚꽃","4월 말 개심사 청벚꽃은 사진가들이 줄을 서는 장면이에요."],
+["gangneung","강릉·정동진","강원",37.752,128.876,"1n","KTX 1시간 50분",["바다","일출","카페"],[1,6,7,8,9],"정동진 일출, 안목 커피거리, 경포호","당일도 가능하지만 하룻밤 자고 정동진 일출까지 보는 걸 추천해요."],
+["sokcho","속초·설악산","강원",38.207,128.592,"1n","고속버스 2시간 20분",["산","바다","시장"],[1,6,10],"영금정 일출, 울산바위, 아바이마을","설악산 케이블카와 바다, 중앙시장까지 1박 2일 꽉 차는 코스."],
+["yangyang","양양","강원",38.075,128.628,"1n","고속버스 2시간 10분",["바다","카페"],[6,7,8,9],"서피비치, 하조대, 낙산사 일출","서핑 마을 감성과 절벽 위 사찰 일출. 여름 노을이 좋아요."],
+["pyeongchang","평창 대관령","강원",37.684,128.72,"1n","KTX 1시간 30분",["산","계절"],[1,2,6,7],"양떼목장 능선, 월정사 전나무숲","겨울 설경과 여름 초록 능선이 모두 좋은 고원."],
+["jeongseon","정선·태백","강원",37.38,128.66,"1n","기차 3시간 30분",["산","시장","별"],[6,10,11],"민둥산 억새, 아리랑시장, 만항재","5일장과 억새 능선, 맑은 날엔 별 사진까지 노려볼 수 있어요."],
+["yeongwol","영월","강원",37.184,128.461,"1n","고속버스 2시간 30분",["강·호수","역사","별"],[5,6,9,10],"한반도지형, 청령포, 별마로천문대","단종 유배지와 강이 만든 풍경. 천문대에서 별도 볼 수 있어요."],
+["samcheok","삼척","강원",37.45,129.165,"1n","고속버스 3시간 20분",["바다","동굴"],[5,6,7,8],"장호항, 해양 레일바이크, 환선굴","에메랄드빛 장호항이 '한국의 나폴리'라 불려요."],
+["danyang","단양","충북",36.985,128.365,"1n","KTX-이음 1시간 50분",["강·호수","산"],[4,5,10],"도담삼봉, 만천하스카이워크, 패러글라이딩","강 위 봉우리와 전망대. 기차로 가기 편한 1박 코스."],
+["yeongju","영주 부석사","경북",36.999,128.687,"1n","KTX-이음 2시간",["사찰","역사","계절"],[10,11],"부석사 무량수전 석양, 무섬마을 외나무다리","무량수전에서 보는 석양이 한국 최고의 풍경 중 하나로 꼽혀요."],
+["andong","안동 하회마을","경북",36.539,128.518,"1n","KTX-이음 2시간",["마을","역사"],[4,5,9,10],"부용대에서 본 하회마을, 월영교 야경","부용대 절벽 위에서 내려다보는 물돌이 마을이 대표 사진."],
+["mungyeong","문경새재","경북",36.765,128.078,"1n","고속버스 2시간",["산","역사"],[5,10,11],"옛길 1~3관문, 오픈세트장","옛 과거길을 걷는 숲 트레킹. 가을 단풍이 특히 예뻐요."],
+["gongju","공주·부여","충남",36.462,127.119,"1n","고속버스 1시간 40분",["역사","야경"],[4,5,9,10],"공산성, 궁남지, 정림사지","백제 유적 두 도시를 묶는 코스. 궁남지 연꽃은 7월."],
+["boryeong","보령 대천","충남",36.333,126.6,"1n","고속버스 2시간 30분",["바다","노을"],[6,7,8],"대천해수욕장 노을, 오천항","서해 노을과 머드축제. 여름 바다 여행지."],
+["taean","태안 안면도","충남",36.53,126.33,"1n","고속버스 3시간",["바다","노을"],[5,6,9,10],"꽃지해변 할미할아비바위 낙조","꽃지해변 바위 사이로 지는 해가 서해 최고의 낙조 사진."],
+["jeonju","전주","전북",35.815,127.153,"1n","KTX 1시간 40분",["골목","음식","역사"],[4,5,9,10],"한옥마을 지붕선, 경기전, 자만벽화마을","한옥 골목과 먹거리. 혼자 여행 첫 1박 코스로 추천."],
+["gunsan","군산","전북",35.987,126.711,"1n","고속버스 2시간 40분",["골목","역사"],[3,4,10,11],"경암동 철길마을, 신흥동 일본식 가옥","근대 건물이 그대로 남은 골목. 필름 감성 사진이 잘 나와요."],
+["byeonsan","부안 변산","전북",35.68,126.53,"1n","고속버스 3시간",["바다","노을","사찰"],[4,5,10],"채석강 층암절벽, 내소사 전나무길","책을 쌓은 듯한 절벽과 노을, 숲길 사찰까지."],
+["gochang","고창","전북",35.43,126.7,"1n","고속버스 3시간",["계절","역사"],[4,5,9],"학원농장 청보리밭, 고인돌 유적, 선운사 꽃무릇","4월 청보리, 9월 꽃무릇. 계절을 맞춰 가면 최고."],
+["gwangju","광주","광주",35.146,126.852,"1n","KTX 1시간 50분",["골목","도시","음식"],[4,5,10,11],"양림동 근대골목, 아시아문화전당","예술 골목과 남도 음식. 담양과 묶기 좋아요."],
+["damyang","담양","전남",35.32,126.99,"1n","KTX+버스 2시간 30분",["숲","정원"],[5,6,7,10],"죽녹원, 메타세쿼이아길, 소쇄원","대나무숲과 메타세쿼이아길. 광주에서 버스로 30분."],
+["gokseong","곡성","전남",35.28,127.29,"1n","KTX 2시간",["계절","기차"],[5,10],"섬진강 기차마을, 장미공원, 레일바이크","5월 장미와 섬진강 레일바이크. 기차역에서 바로 시작."],
+["suncheon","순천","전남",34.95,127.49,"1n","KTX 2시간 40분",["정원","습지","노을"],[4,5,10,11],"순천만 갈대밭 S자 물길, 국가정원, 낙안읍성","용산전망대에서 보는 갈대밭 물길 노을은 꼭 찍어볼 장면."],
+["yeosu","여수","전남",34.74,127.736,"1n","KTX 3시간",["바다","야경","섬"],[3,4,5,9,10],"돌산대교 야경, 향일암 일출, 오동도","밤바다와 케이블카. 순천과 묶으면 알찬 2박 3일도 돼요."],
+["boseong","보성","전남",34.77,127.08,"1n","KTX+버스 3시간 30분",["계절","풍경"],[4,5,12],"대한다원 차밭 능선, 율포해변","물결치는 차밭 능선이 대표 사진. 5월 첫물차 시즌 추천."],
+["mokpo","목포","전남",34.81,126.392,"1n","KTX 2시간 30분",["야경","골목","바다"],[4,5,9,10],"유달산 노을, 해상케이블카, 근대역사거리","항구 야경과 근대 골목, 해산물까지. 신안 섬과도 연결돼요."],
+["sinan","신안 퍼플섬","전남",34.66,125.98,"2n","KTX+버스 4시간",["섬","노을"],[5,6,9,10],"반월·박지도 보라색 다리, 증도 슬로시티 염전","보라색으로 칠한 섬과 다리. 목포를 거점으로 잡으면 편해요."],
+["haenam","해남·완도","전남",34.3,126.53,"2n","버스 5시간",["바다","섬","사찰"],[4,5,10],"땅끝전망대, 미황사 석양, 청산도 유채","한반도 끝까지 가보는 여행. 이동이 길어 2박 3일 추천."],
+["hadong","하동","경남",35.07,127.75,"1n","고속버스 3시간 40분",["계절","강·호수"],[3,4,5],"쌍계사 십리벚꽃길, 섬진강 재첩, 차밭","3월 말~4월 초 벚꽃길이 가장 아름다운 곳."],
+["jinju","진주","경남",35.19,128.08,"1n","고속버스 3시간 30분",["야경","역사"],[10],"진주성 촉석루, 남강 유등","10월 유등축제 때 강 위 등불 야경이 장관이에요."],
+["namhae","남해","경남",34.8,127.93,"2n","고속버스 4시간",["바다","마을"],[4,5,9,10],"다랭이마을, 독일마을, 보리암 일출","대중교통이 드물어 2박 3일로 여유 있게. 다랭이논 풍경이 명물."],
+["tongyeong","통영·거제","경남",34.845,128.43,"2n","고속버스 4시간",["바다","섬","골목"],[3,4,5,9,10],"동피랑 벽화마을, 미륵산 케이블카, 바람의언덕","항구 골목과 섬, 거제 바다까지 묶으면 2박 3일이 알맞아요."],
+["daegu","대구","대구",35.87,128.601,"1n","KTX 1시간 40분",["골목","음식","야경"],[4,5,10,11],"근대골목, 김광석길, 83타워 야경","근대 골목투어와 먹거리, 경주와 함께 묶기도 좋아요."],
+["gyeongju","경주","경북",35.835,129.219,"1n","KTX 2시간",["역사","야경","계절"],[4,5,10,11],"동궁과 월지 야경, 대릉원, 불국사","자전거로 유적을 돌고 동궁과 월지 야경으로 마무리하는 대표 코스."],
+["pohang","포항 호미곶","경북",36.077,129.567,"1n","KTX 2시간 30분",["바다","일출"],[1,12],"상생의 손 일출, 스페이스워크, 구룡포","바다 위 손 조형물 사이로 뜨는 해. 새해 일출 명소."],
+["busan","부산","부산",35.158,129.16,"2n","KTX 2시간 40분",["바다","야경","골목"],[3,4,5,6,9,10],"감천문화마을, 해운대 블루라인, 흰여울마을","볼거리가 많아 2박 3일 추천. 바다, 골목, 야경이 모두 있어요."],
+["ulleung","울릉도·독도","경북",37.5,130.87,"2n","KTX+배 6시간",["섬","바다"],[5,6,9],"도동항 해안산책로, 나리분지, 관음도","배편이 날씨에 좌우돼 여유 있게 2박 3일 이상 잡아야 해요."],
+["jeju","제주","제주",33.38,126.55,"2n","항공 1시간 10분",["바다","산","섬"],[3,4,5,9,10,11],"성산일출봉, 협재해변, 오름","버스로도 충분히 돌 수 있어요. 동부·서부로 나눠 여러 번 가도 좋아요."]
+];
+
+const P2R={"ganghwa": "23310", "suwon": "31010", "incheon": "23010", "yangpyeong": "31380", "gapyeong": "32010", "chuncheon": "32010", "paju": "31200", "cheongju": "33010", "daejeon": "25030", "asan": "34040", "seosan": "34050", "gangneung": "32030", "sokcho": "32060", "yangyang": "32410", "pyeongchang": "32340", "jeongseon": "32350", "yeongwol": "32330", "samcheok": "32070", "danyang": "33380", "yeongju": "37060", "andong": "37040", "mungyeong": "37090", "gongju": "34020", "boryeong": "34030", "taean": "34380", "jeonju": "35010", "gunsan": "35020", "byeonsan": "35380", "gochang": "35370", "gwangju": "24020", "damyang": "36310", "gokseong": "36320", "suncheon": "36030", "yeosu": "36020", "boseong": "36360", "mokpo": "36010", "sinan": "36480", "haenam": "36400", "hadong": "38360", "jinju": "38030", "namhae": "38350", "tongyeong": "38050", "daegu": "22010", "gyeongju": "37020", "pohang": "37010", "busan": "21090", "ulleung": "37430", "jeju": "39010"};
+{
+const C=Math.cos(36*Math.PI/180),K=100;
+const P=(lat,lon)=>[(lon-124.5)*K*C,(38.7-lat)*K];
+const DUR={day:["당일치기","var(--day)"],"1n":["1박 2일","var(--n1)"],"2n":["2박 3일","var(--n2)"]};
+const PVS=["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pl=PLACES.map(a=>({id:a[0],n:a[1],r:a[2],lat:a[3],lon:a[4],d:a[5],t:a[6],th:a[7],m:a[8],sp:a[9],ds:a[10],rc:P2R[a[0]]}));
+const byId=Object.fromEntries(pl.map(p=>[p.id,p]));
+const TRS=["KTX·기차","고속·시외버스","시내버스","지하철","비행기","배","택시","렌터카","자전거","걷기"];
+const YEAR=2027,THEMES=["바다","산","골목","야경","역사","섬","노을","일출","계절","음식"];
+const $=i=>document.getElementById(i);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const fmtD=s=>{if(!s)return"";const[y,m,d]=s.split("-");return `${y}년 ${+m}월 ${+d}일`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let REG=[],RB={},PV=[];
+let ui={tab:"places",sel:"jeonju",reg:null,log:null,showPl:true,dur:"all",th:"all",st:"all",q:"",mode:"view"};
+let S={},LOGS={},MARK={};
+let draft=null;
+let db=null,assets=null;
+const STANDALONE=true;const URLS=new Map();
+const LK="krTravelMap.v1",LK2="krTravelMap.v2";
+try{S=JSON.parse(localStorage.getItem(LK)||"{}")||{}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(LK2)||"{}");LOGS=o.logs||{};MARK=o.marks||{}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(S));localStorage.setItem(LK2,JSON.stringify({logs:LOGS,marks:MARK}))}catch(e){}};
+const setSync=t=>$("sync").textContent=t?"· "+t:"";
+const st=id=>S[id]||{};
+const logs=()=>Object.entries(LOGS).map(([id,l])=>({id,...l})).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||0)-(a.at||0));
+function visits(){const v={};for(const l of Object.values(LOGS))for(const c of l.regions||[])v[c]=(v[c]||0)+1;for(const c in MARK)if(MARK[c])v[c]=(v[c]||0)+0.5;return v}
+const photoUrl=p=>p&&p.id?(STANDALONE?URLS.get(p.id)||"":"/_blob/"+encodeURIComponent(p.id)):"";
+// ---------- db writes
+const pend=new Set(),timers={};
+function dbSet(col,id,data){saveLocal();if(!db)return Promise.resolve();const k=col+"/"+id;pend.add(k);clearTimeout(timers[k]);
+ return new Promise(res=>{timers[k]=setTimeout(()=>{(data===null?db.collection(col).doc(id).delete():db.collection(col).doc(id).set(data)).then(()=>setSync("저장됨")).catch(()=>setSync("저장 실패, 이 기기에만 보관됨")).finally(()=>{pend.delete(k);res()})},col==="places"?400:0)})}
+function updPlace(id,patch){S[id]={...st(id),...patch};const s=S[id];dbSet("places",id,{want:!!s.want,visited:!!s.visited,month:s.month||"",note:s.note||"",at:Date.now()})}
+// ---------- map
+const svg=$("map");
+function buildMap(){
+ const rose=(x,y)=>`<g class="rose"><circle cx="${x}" cy="${y}" r="16"/><path d="M${x} ${y-24}L${x+5} ${y}L${x} ${y+24}L${x-5} ${y}Z M${x-24} ${y}L${x} ${y-4}L${x+24} ${y}L${x} ${y+4}Z"/><text x="${x}" y="${y-28}" text-anchor="middle" style="stroke:none;fill:currentColor;font-size:13px">N</text></g>`;
+ svg.innerHTML=`<text class="seat" x="530" y="330" text-anchor="middle">동해</text><text class="seat" x="48" y="330" text-anchor="middle">서해</text><text class="seat" x="400" y="560" text-anchor="middle">남해</text>`+rose(560,470)+
+ `<defs><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></defs>`+
+ `<g filter="url(#wob)">${["h1","h2","h3"].map(c=>PV.map(d=>`<path class="${c}" d="${d}"/>`).join("")).join("")}</g>`+
+ `<g id="rg">${REG.map(r=>`<path class="rg" data-rc="${r.c}" d="${r.d}"><title>${esc(r.n)}</title></path>`).join("")}</g>`+
+ `<g>${PV.map(d=>`<path class="pvl" d="${d}"/>`).join("")}</g>`+
+ (()=>{const[x,y]=P(37.241,131.865);return `<circle cx="${x}" cy="${y}" r="2" fill="var(--land)"/><text x="${x-4}" y="${y+14}" text-anchor="end" style="font-size:10px">독도</text>`})()+
+ '<g id="ov"></g>'}
+function paintRegions(){
+ if(!REG.length)return;const v=visits();const dr=new Set(ui.mode==="edit"&&draft?draft.regions:[]);
+ svg.querySelectorAll(".rg").forEach(p=>{const c=p.dataset.rc,n=v[c]||0;p.setAttribute("class","rg"+(dr.has(c)?" dr":n>=2?" v2":n>0?" v1":"")+(ui.reg===c&&ui.tab==="region"?" sel":""))})}
+function visiblePl(p){
+ if(ui.dur!=="all"&&p.d!==ui.dur)return false;
+ if(ui.th!=="all"&&!p.th.includes(ui.th))return false;
+ const s=st(p.id),v=visits();
+ if(ui.st==="want"&&!s.want)return false;
+ if(ui.st==="todo"&&v[p.rc])return false;
+ if(ui.st==="done"&&!v[p.rc]&&!s.visited)return false;
+ if(ui.q){const q=ui.q.trim();if(q&&![p.n,p.r,p.sp,p.ds,p.th.join(" "),RB[p.rc]?.n].join(" ").includes(q))return false}
+ return true}
+function drawOverlay(){
+ const ov=$("ov");if(!ov)return;
+ const vis=ui.showPl?pl.filter(visiblePl):[];const set=new Set(vis.map(p=>p.id));const v=visits();
+ const [hx,hy]=P(37.5665,126.978);
+ let h=`<rect x="${hx-4.5}" y="${hy-4.5}" width="9" height="9" transform="rotate(45 ${hx} ${hy})" fill="var(--ink)" stroke="#fff" stroke-width="1.5"/>`;
+ const boxes=[[hx-6,hy-6,hx+6,hy+6],...vis.map(p=>{const[x,y]=P(p.lat,p.lon);return[x-7,y-7,x+7,y+7]})];
+ const fits=b=>b[0]>=0&&b[2]<=612&&!boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+ // selected region label first
+ const labs=[];
+ const selR=ui.tab==="region"&&ui.reg&&RB[ui.reg];
+ if(selR){const w=selR.s.length*13+4;labs.push(`<text class="big" x="${selR.x}" y="${selR.y+4}" text-anchor="middle">${esc(selR.s)}</text>`);boxes.push([selR.x-w/2,selR.y-9,selR.x+w/2,selR.y+7])}
+ const order=[...vis].sort((a,b)=>(b.id===ui.sel)-(a.id===ui.sel)||({"2n":0,"1n":1,day:2}[a.d]-{"2n":0,"1n":1,day:2}[b.d]));
+ const lab={};
+ for(const p of order){const[x,y]=P(p.lat,p.lon);const w=p.n.length*11+4;
+  for(const c of [[x+9,y+4,"start",[x+7,y-7,x+9+w,y+7]],[x-9,y+4,"end",[x-9-w,y-7,x-7,y+7]],[x,y-10,"middle",[x-w/2,y-22,x+w/2,y-8]],[x,y+19,"middle",[x-w/2,y+7,x+w/2,y+21]]]){if(p.id===ui.sel&&ui.tab==="places"||fits(c[3])){boxes.push(c[3]);lab[p.id]=c;break}}}
+ // visited region labels where space
+ for(const r of REG){if(!v[r.c]||r===selR)continue;const w=r.s.length*10;const b=[r.x-w/2,r.y-7,r.x+w/2,r.y+4];if(fits(b)){boxes.push(b);labs.push(`<text class="rl" x="${r.x}" y="${r.y+2}" text-anchor="middle">${esc(r.s)}</text>`)}}
+ h+=labs.join("");
+ h+=vis.map(p=>{const[x,y]=P(p.lat,p.lon),s=st(p.id),sel=p.id===ui.sel&&ui.tab==="places";const c=DUR[p.d][1],r=sel?8:5.5;
+  const L=lab[p.id]?`<text x="${lab[p.id][0]}" y="${lab[p.id][1]}" text-anchor="${lab[p.id][2]}" class="${sel?"big":""}">${esc(p.n)}</text>`:"";
+  return `<g class="mk${sel?" sel":""}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)} ${DUR[p.d][0]}"><circle class="d" cx="${x}" cy="${y}" r="${r}" fill="${c}"/>${s.want?`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`:""}<circle cx="${x}" cy="${y}" r="12" fill="transparent"/>${L}</g>`}).join("");
+ ov.innerHTML=h}
+// ---------- panes
+function tabs(){for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===ui.tab&&ui.mode==="view");$("hint").hidden=ui.mode!=="edit";$("tPl").setAttribute("aria-pressed",ui.showPl)}
+function chips(key,items){return `<div class="row">${items.map(([v,l,c])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${ui[key]===v}">${c?`<span class="dot" style="background:${c}"></span>`:""}${esc(l)}</button>`).join("")}</div>`}
+function placeDetail(){
+ const p=byId[ui.sel];if(!p)return"";const s=st(p.id),v=visits(),r=RB[p.rc];
+ const opts=['<option value="">언제 갈지 미정</option>'].concat(Array.from({length:12},(_,i)=>{const val=`${YEAR}-${String(i+1).padStart(2,"0")}`;return `<option value="${val}"${s.month===val?" selected":""}>${YEAR}년 ${i+1}월</option>`})).join("");
+ return `<div class="pad" style="background:var(--card);border-bottom:1px solid var(--line)"><h2 class="t">${esc(p.n)}</h2>
+ <div class="meta"><span class="badge"><span class="dot" style="background:${DUR[p.d][1]}"></span>추천 ${DUR[p.d][0]}</span><span>${esc(r?r.n:p.r)}</span><span>서울에서 ${esc(p.t)}</span>${v[p.rc]?'<span class="badge" style="color:var(--grn)">정복한 지역</span>':""}</div>
+ <p style="margin:6px 0">${esc(p.ds)}</p>
+ <span class="lab">사진 포인트</span><div>${esc(p.sp)}</div>
+ <span class="lab">가기 좋은 달</span><div class="months">${Array.from({length:12},(_,i)=>`<span class="${p.m.includes(i+1)?"b":""}">${i+1}</span>`).join("")}</div>
+ <div class="tags">${p.th.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+ <div class="acts"><button class="btn want${s.want?" on":""}" id="bWant" aria-pressed="${!!s.want}">${s.want?"★ 가고 싶어요":"☆ 가고 싶어요"}</button>
+ <select id="mon" aria-label="계획한 달" style="width:auto">${opts}</select>
+ <button class="btn" id="bLogHere">다녀왔어요, 기록하기</button></div>
+ <a class="ext" href="https://map.kakao.com/?q=${encodeURIComponent(p.n.split("·")[0])}" target="_blank" rel="noopener">카카오맵에서 보기</a></div>`}
+function panePlaces(){
+ const vis=pl.filter(visiblePl);const v=visits();
+ return `<div class="filters">${chips("dur",[["all","전체 일정"],["day","당일치기","var(--day)"],["1n","1박 2일","var(--n1)"],["2n","2박 3일","var(--n2)"]])}${chips("th",[["all","모든 테마"],...THEMES.map(t=>[t,t])])}${chips("st",[["all","전체"],["want","가고 싶음"],["todo","안 가본 지역"],["done","다녀온 지역"]])}<input id="q" type="search" placeholder="여행지·지역·사진 포인트 검색" aria-label="여행지 검색" value="${esc(ui.q)}"></div>
+ ${placeDetail()}<div class="cnt">${vis.length}곳</div>
+ <ul class="ls" id="plist">${vis.map(p=>{const s=st(p.id);return `<li><button data-id="${p.id}" class="${p.id===ui.sel?"sel":""}"><span class="dot" style="background:${DUR[p.d][1]}"></span><span><span class="nm">${esc(p.n)}</span><span class="sub">${esc(p.r)} · ${esc(p.t)}</span></span><span class="st">${v[p.rc]?"정복":s.month?esc(+s.month.slice(5)+"월 계획"):s.want?"가고 싶음":""}</span></button></li>`}).join("")}</ul>`}
+function paneRegion(){
+ const r=RB[ui.reg];
+ if(!r)return `<div class="empty">지도에서 시군구를 눌러보세요.<br>다녀온 곳은 초록색으로 칠해져요.</div>`;
+ const v=visits()[r.c]||0;const ls=logs().filter(l=>(l.regions||[]).includes(r.c));const ps=pl.filter(p=>p.rc===r.c);
+ return `<div class="pad"><h2 class="t">${esc(r.s)}</h2><div class="meta"><span>${esc(r.p)}</span><span class="badge" style="color:${v?"var(--grn)":"var(--mute)"}">${v?(ls.length?`${ls.length}번 다녀옴`:"다녀옴"):"아직 안 가봄"}</span></div>
+ <div class="acts"><button class="btn pri" id="bLogReg">이곳 여행 기록하기</button>${ls.length?"":`<button class="btn" id="bMark">${MARK[r.c]?"색칠 지우기":"기록 없이 색칠만"}</button>`}</div>
+ ${ps.length?`<span class="lab">이 지역 추천 여행지</span><div class="pl">${ps.map(p=>`<button class="chip" data-id="${p.id}"><span class="dot" style="background:${DUR[p.d][1]}"></span>${esc(p.n)}</button>`).join("")}</div>`:""}
+ ${ls.length?`<span class="lab">이곳의 여행 기록</span>`:""}</div>${ls.length?`<ul class="ls">${ls.map(logRow).join("")}</ul>`:""}`}
+function logRow(l){const ph=coverOf(l);return `<li><button data-log="${esc(l.id)}">${ph?`<img class="thumb" alt="" src="${esc(photoUrl(ph))}">`:`<span class="thumb"></span>`}<span><span class="nm">${esc(l.title||"제목 없는 여행")}</span><span class="sub">${esc(fmtD(l.date))} · ${esc((l.regions||[]).map(c=>RB[c]?.s||"").join(", "))}</span></span><span class="st">${l.rating?"★".repeat(l.rating):""}</span></button></li>`}
+function paneLogs(){
+ if(ui.log&&LOGS[ui.log])return logDetail(ui.log);
+ const ls=logs();
+ return `<div class="pad"><button class="btn pri" id="bNew2" style="width:100%">새 여행 기록하기</button></div>`+(ls.length?`<ul class="ls">${ls.map(logRow).join("")}</ul>`:`<div class="empty">아직 기록이 없어요.<br>첫 여행을 다녀오면 간 곳, 본 것, 먹은 것, 사진을 남겨보세요.</div>`)}
+const WEATHER=["맑음","구름 조금","흐림","비","눈","바람"];
+const MOODS=["설렘","행복","평온","뿌듯","피곤","아쉬움"];
+const COSTS=[["tr","교통"],["stay","숙박"],["food","식비"],["ticket","입장·체험"],["gift","기념품"],["etc","기타"]];
+const won=n=>(+n||0).toLocaleString("ko-KR")+"원";
+const costSum=c=>COSTS.reduce((a,[k])=>a+(+(c||{})[k]||0),0);
+const coverOf=l=>{const ps=l.photos||[];return ps.find(p=>p.id===l.cover)||ps[0]};
+function logDetail(id){
+ const l=LOGS[id];const c=l.cost||{},sum=costSum(c),s=l.stay||{},plan=(l.plan||[]).filter(r=>r.t||r.x);
+ const box=(h,body)=>body?`<div class="grp"><h3>${h}</h3>${body}</div>`:"";
+ const qa=(h,v)=>v?`<h4>${h}</h4><p>${esc(v)}</p>`:"";
+ const cover=coverOf(l);const rest=(l.photos||[]).filter(p=>p!==cover);
+ return `<div class="pad"><button class="btn sm" id="bBack">← 목록</button>
+ <h2 class="t" style="margin-top:12px">${esc(l.title||"제목 없는 여행")}</h2>
+ <div class="meta"><span>${esc(fmtD(l.date))}${l.date2&&l.date2!==l.date?" ~ "+esc(fmtD(l.date2)):""}</span>${l.rating?`<span class="badge" style="color:#e0a93a">${"★".repeat(l.rating)}</span>`:""}</div>
+ <div class="rchips">${(l.regions||[]).map(c=>`<span class="rchip" style="padding-right:12px">${esc(RB[c]?.n||c)}</span>`).join("")}</div>
+ ${cover?`<img class="best" alt="베스트 사진" src="${esc(photoUrl(cover))}">`:""}
+ ${l.oneLine?`<p class="one">${esc(l.oneLine)}</p>`:""}
+ ${box("그날의 분위기",(l.weather||l.temp||l.mood)?`<div class="tags">${l.weather?`<span class="tag">${esc(l.weather)}</span>`:""}${l.temp?`<span class="tag">${esc(l.temp)}</span>`:""}${l.mood?`<span class="tag">기분: ${esc(l.mood)}</span>`:""}</div>`:"")}
+ ${box("동선과 숙소",[(l.transport||[]).length?`<div class="tags">${l.transport.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>`:"",l.transportNote?`<p>${esc(l.transportNote)}</p>`:"",plan.length?`<ol class="tl">${plan.map(r=>`<li><b>${esc(r.t)}</b><span>${esc(r.x)}</span></li>`).join("")}</ol>`:"",s.name||s.memo?`<h4>숙소</h4><p>${esc(s.name||"")}${s.again==="y"?" · 다시 묵고 싶어요":s.again==="n"?" · 다음엔 다른 곳":""}${s.memo?"\n"+esc(s.memo):""}</p>`:""].join(""))}
+ ${box("보고 먹고 겪은 것",qa("무엇을 봤나요",l.seen)+qa("무엇을 먹었나요",l.ate)+qa("에피소드",l.episode))}
+ ${box("쓴 돈과 기념품",(sum?`<div class="cost">${COSTS.filter(([k])=>+c[k]).map(([k,n])=>`<div><span>${n}</span><b>${won(c[k])}</b></div>`).join("")}<div class="tot"><span>합계</span><b>${won(sum)}</b></div></div>`:"")+qa("기념품",l.gifts))}
+ ${rest.length?`<div class="gal">${rest.map(p=>`<img alt="" loading="lazy" src="${esc(photoUrl(p))}">`).join("")}</div>`:""}
+ ${box("어땠나요",l.feel?`<p style="white-space:pre-wrap;margin:0">${esc(l.feel)}</p>`:"")}
+ <div class="acts"><button class="btn" id="bEdit">수정</button><button class="btn warn" id="bDel">${ui.delAsk?"정말 삭제할까요? 한 번 더 누르세요":"삭제"}</button></div></div>`}
+function paneEdit(){
+ const d=draft;const q=ui.rq||"";
+ const sug=q?REG.filter(r=>!d.regions.includes(r.c)&&(r.n.includes(q)||r.p.includes(q))).slice(0,6):[];
+ const one=(k,list)=>`<div class="row">${list.map(x=>`<button class="chip" data-one="${k}" data-v="${x}" aria-pressed="${d[k]===x}">${x}</button>`).join("")}</div>`;
+ const ta=(id,f,lab,ph)=>`<label class="lab" for="${id}">${lab}</label><textarea id="${id}" data-f="${f}" placeholder="${ph}">${esc(f.split(".").reduce((o,k)=>o?.[k],d)||"")}</textarea>`;
+ const sum=costSum(d.cost);
+ return `<div class="pad"><h2 class="t">${d.id&&LOGS[d.id]?"여행 기록 수정":"새 여행 기록"}</h2>
+ <div class="grp e"><h3>언제, 어디로</h3>
+ <label class="lab" for="eTitle">여행 이름</label><input type="text" id="eTitle" value="${esc(d.title)}" placeholder="예: 전주 한옥마을 첫 1박">
+ <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label class="lab" for="eDate">출발한 날</label><input type="date" id="eDate" value="${esc(d.date)}"></div><div style="flex:1"><label class="lab" for="eDate2">돌아온 날</label><input type="date" id="eDate2" value="${esc(d.date2||"")}"></div></div>
+ <span class="lab">다녀온 시군구 · 지도에서 눌러도 추가돼요</span>
+ <div class="rchips" id="eRegs">${d.regions.map(c=>`<span class="rchip">${esc(RB[c]?.n||c)}<button data-rm="${c}" aria-label="${esc(RB[c]?.n)} 빼기">×</button></span>`).join("")||'<span class="note">아직 없어요</span>'}</div>
+ <input type="search" id="eRq" placeholder="시군구 이름으로 찾기 (예: 강릉, 해운대)" aria-label="시군구 찾기" value="${esc(q)}" autocomplete="off">
+ <div id="eSug">${sug.length?`<div class="sugg">${sug.map(r=>`<button data-add="${r.c}">${esc(r.n)} <span class="note">${esc(r.p)}</span></button>`).join("")}</div>`:""}</div></div>
+ <div class="grp e"><h3>그날의 분위기</h3>
+ <span class="lab">날씨</span>${one("weather",WEATHER)}
+ <label class="lab" for="eTemp">기온</label><input type="text" id="eTemp" data-f="temp" value="${esc(d.temp)}" placeholder="예: 영하 3도, 바람 많이">
+ <span class="lab">그날의 기분</span>${one("mood",MOODS)}
+ <label class="lab" for="eOne">한 줄 일기</label><input type="text" id="eOne" data-f="oneLine" value="${esc(d.oneLine)}" placeholder="앨범에 보일 한 문장"></div>
+ <div class="grp e"><h3>동선과 숙소</h3>
+ <span class="lab">어떻게 이동했나요</span><div class="row">${TRS.map(x=>`<button class="chip" data-tr="${x}" aria-pressed="${d.transport.includes(x)}">${x}</button>`).join("")}</div>
+ <textarea id="eTrN" data-f="transportNote" style="margin-top:8px;min-height:60px" placeholder="예: 용산→전주 KTX 1시간 40분 / 시내는 버스와 걷기">${esc(d.transportNote)}</textarea>
+ <span class="lab">시간대별 일정</span>
+ ${d.plan.map((r,i)=>`<div class="prow"><input type="text" data-pi="${i}" data-pk="t" value="${esc(r.t)}" placeholder="10:30" aria-label="시간"><input type="text" data-pi="${i}" data-pk="x" value="${esc(r.x)}" placeholder="한옥마을 산책" aria-label="한 일"><button class="btn sm" data-rmplan="${i}" aria-label="이 줄 빼기">×</button></div>`).join("")}
+ <button class="btn sm" id="eAddPlan">+ 일정 한 줄 추가</button>
+ <label class="lab" for="eStay">숙소 이름</label><input type="text" id="eStay" data-f="stay.name" value="${esc(d.stay.name)}" placeholder="예: 한옥 게스트하우스 OO">
+ <span class="lab">다시 묵고 싶나요</span><div class="row"><button class="chip" data-again="y" aria-pressed="${d.stay.again==="y"}">다시 묵고 싶어요</button><button class="chip" data-again="n" aria-pressed="${d.stay.again==="n"}">다음엔 다른 곳</button></div>
+ ${ta("eStayM","stay.memo","숙소 메모","가격 대비 어땠는지, 위치, 혼자 묵기 괜찮았는지")}</div>
+ <div class="grp e"><h3>보고 먹고 겪은 것</h3>
+ ${ta("eSeen","seen","무엇을 봤나요","간 곳, 본 풍경")}${ta("eAte","ate","무엇을 먹었나요","식당, 메뉴, 맛")}${ta("eEpi","episode","에피소드","만난 사람, 생긴 일, 기억하고 싶은 순간")}</div>
+ <div class="grp e"><h3>쓴 돈과 기념품</h3>
+ <div class="costin">${COSTS.map(([k,n])=>`<label><span>${n}</span><input type="number" inputmode="numeric" min="0" step="100" data-cost="${k}" value="${esc(d.cost[k]||"")}" placeholder="0"></label>`).join("")}</div>
+ <div class="tot" id="eSum"><span>합계</span><b>${won(sum)}</b></div>
+ ${ta("eGift","gifts","기념품","산 것, 누구 줄 건지")}</div>
+ <div class="grp e"><h3>사진</h3>
+ ${assets?`<input type="file" id="eFile" accept="image/*" multiple aria-label="사진 추가"><div class="note" id="eUp"></div>`:`<div class="note">사진 올리기는 이 지도를 claude.ai에서 열었을 때 쓸 수 있어요.</div>`}
+ ${d.photos.length?`<div class="note" style="margin-top:6px">사진의 ★를 누르면 베스트 사진이 돼요. 앨범 표지로 쓰여요.</div>`:""}
+ <div class="ph">${d.photos.map((p,i)=>{const best=(d.cover||d.photos[0]?.id)===p.id;return `<figure class="${best?"best":""}"><img alt="" src="${esc(photoUrl(p))}"><button data-rmph="${i}" aria-label="사진 빼기">×</button><button class="cvb" data-cover="${esc(p.id)}" aria-pressed="${best}" aria-label="베스트 사진으로">★</button></figure>`}).join("")}</div></div>
+ <div class="grp e"><h3>어땠나요</h3>
+ ${ta("eFeel","feel","소감","좋았던 점, 아쉬웠던 점, 다음에 다시 간다면")}
+ <span class="lab">별점</span><div class="stars">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${d.rating>=n?"on":""}" aria-label="${n}점">★</button>`).join("")}</div></div>
+ <div class="acts" style="position:sticky;bottom:0;background:var(--paper);padding:10px 0"><button class="btn pri" id="eSave">저장</button><button class="btn" id="eCancel">취소</button></div></div>`}
+function renderPane(){
+ tabs();const pane=$("pane");
+ pane.innerHTML=ui.mode==="edit"?paneEdit():ui.tab==="region"?paneRegion():ui.tab==="logs"?paneLogs():panePlaces()}
+function renderBelow(){
+ const v=visits();const n=Object.keys(v).length;
+ $("sReg").innerHTML=`${n}<i> / ${REG.length||229}</i>`;$("sBar").style.width=(n/(REG.length||229)*100)+"%";
+ const ls=logs();$("sLog").textContent=ls.length;$("sPh").textContent=ls.reduce((a,l)=>a+(l.photos||[]).length,0);
+ if(REG.length)$("bars").innerHTML=PVS.map(p=>{const all=REG.filter(r=>r.p===p),got=all.filter(r=>v[r.c]).length;return `<div class="bar"><b>${p}</b><div class="tr"><i style="width:${got/all.length*100}%"></i></div><small>${got} / ${all.length}</small></div>`}).join("");
+ $("album").innerHTML=ls.length?ls.map(l=>{const ph=coverOf(l),sm=costSum(l.cost);return `<button class="ac" data-log="${esc(l.id)}"><div class="cv">${ph?`<img alt="" loading="lazy" src="${esc(photoUrl(ph))}">`:"사진 없음"}</div><div class="tx"><b>${esc(l.title||"제목 없는 여행")}</b>${l.oneLine?`<i>${esc(l.oneLine)}</i>`:""}<span>${esc(fmtD(l.date))} · ${esc((l.regions||[]).map(c=>RB[c]?.s||"").join(", "))}${l.weather?" · "+esc(l.weather):""}${sm?" · "+won(sm):""}</span></div></button>`}).join(""):`<div class="note">첫 여행을 기록하면 앨범이 시작돼요.</div>`;
+ let planned=0;
+ $("months").innerHTML=Array.from({length:12},(_,i)=>{const m=i+1,val=`${YEAR}-${String(m).padStart(2,"0")}`;
+  const ps=pl.filter(p=>st(p.id).month===val);if(ps.length)planned++;
+  const b=t=>`<button data-id="${t.id}"><span class="dot" style="background:${DUR[t.d][1]}"></span>${esc(t.n)}</button>`;
+  const body=ps.length?`<div class="pl">${ps.map(b).join("")}</div>`:`<div class="sug">이달의 추천</div><div class="pl">${pl.filter(p=>p.m.includes(m)&&!v[p.rc]).sort((a,c)=>(!!st(c.id).want-!!st(a.id).want)||a.m.length-c.m.length).slice(0,3).map(b).join("")}</div>`;
+  return `<div class="mc${ps.length?" has":""}"><h3>${m}월<small>${["한겨울","겨울 끝","봄 시작","꽃 피는 봄","초록 봄","초여름","한여름","늦여름","초가을","단풍","늦가을","겨울 시작"][i]}</small></h3>${body}</div>`}).join("")}
+function renderMap(){paintRegions();drawOverlay()}
+function renderAll(){renderPane();renderMap();renderBelow()}
+// ---------- editor
+function openEditor(base){draft={id:null,title:"",date:today(),date2:"",regions:[],transport:[],transportNote:"",seen:"",ate:"",feel:"",rating:0,photos:[],weather:"",temp:"",mood:"",oneLine:"",plan:[],stay:{},cost:{},episode:"",gifts:"",cover:"",...base};draft.plan=(draft.plan||[]).map(r=>({...r}));if(!draft.plan.length)draft.plan=[{t:"",x:""}];draft.stay={...(draft.stay||{})};draft.cost={...(draft.cost||{})};draft.transport=[...(draft.transport||[])];draft.transportNote=draft.transportNote||"";draft.regions=[...draft.regions];draft.photos=[...draft.photos];draft.orig=[...draft.photos.map(p=>p.id)];ui.mode="edit";ui.rq="";renderPane();renderMap();$("pane").scrollTop=0;if(innerWidth<=860)$("pane").scrollIntoView({block:"start"})}
+function addRegion(c){if(!draft.regions.includes(c)){draft.regions.push(c)}else draft.regions=draft.regions.filter(x=>x!==c);ui.rq="";refreshRegs();paintRegions()}
+function refreshRegs(){const keep=document.activeElement?.id;const sc=$("pane").scrollTop;renderPane();$("pane").scrollTop=sc;if(keep&&$(keep)){$(keep).focus();if(keep==="eRq"){}}}
+async function shrink(file){
+ try{const bmp=await createImageBitmap(file);const m=1800,s=Math.min(1,m/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.85))}catch(e){return file}}
+async function uploadFiles(files){
+ const arr=[...files];let i=0;const up=$("eUp");
+ for(const f of arr){i++;if(up)up.textContent=`사진 올리는 중 ${i} / ${arr.length}`;
+  try{const b=await shrink(f);const r=await assets.upload(b);draft.photos.push({id:r.id})}catch(e){if($("eUp"))$("eUp").textContent="사진을 올리지 못했어요: "+(e&&e.message||"")}}
+ refreshRegs();if($("eUp")&&!$("eUp").textContent.startsWith("사진을 올리지"))$("eUp").textContent=`${arr.length}장 추가됨`}
+function saveDraft(){
+ const d=draft;const id=d.id||uid();
+ const rec={title:d.title.trim(),date:d.date,date2:d.date2||"",regions:d.regions,transport:d.transport,transportNote:d.transportNote,seen:d.seen,ate:d.ate,feel:d.feel,rating:d.rating,photos:d.photos,weather:d.weather||"",temp:d.temp||"",mood:d.mood||"",oneLine:(d.oneLine||"").trim(),plan:d.plan.filter(r=>(r.t||"").trim()||(r.x||"").trim()),stay:d.stay,cost:Object.fromEntries(Object.entries(d.cost).filter(([k,v])=>+v>0).map(([k,v])=>[k,+v])),episode:d.episode||"",gifts:d.gifts||"",cover:d.photos.some(p=>p.id===d.cover)?d.cover:"",at:Date.now()};
+ const removed=(d.orig||[]).filter(x=>!d.photos.some(p=>p.id===x));
+ LOGS[id]=rec;dbSet("logs",id,rec);
+ if(assets)for(const x of removed)assets.delete(x).catch(()=>{});
+ for(const c of d.regions)if(MARK[c]){delete MARK[c];dbSet("marks",c,null)}
+ draft=null;ui.mode="view";ui.tab="logs";ui.log=id;renderAll()}
+// ---------- events
+document.addEventListener("click",async e=>{
+ const t=e.target;
+ const tb=t.closest(".tabs button");if(tb){ui.mode==="edit"||(ui.tab=tb.dataset.tab,ui.log=ui.tab==="logs"?null:ui.log,ui.delAsk=false);if(ui.mode!=="edit"){renderPane();renderMap()}return}
+ if(t.id==="tPl"){ui.showPl=!ui.showPl;tabs();drawOverlay();return}
+ if(t.id==="newLog"||t.id==="bNew2"){openEditor({});return}
+ // editor
+ if(ui.mode==="edit"){
+  const rg=t.closest(".rg");if(rg){addRegion(rg.dataset.rc);return}
+  const mk=t.closest(".mk");if(mk){const p=byId[mk.dataset.id];if(p)addRegion(p.rc);return}
+  if(t.dataset.rm){addRegion(t.dataset.rm);return}
+  const ad=t.closest("[data-add]");if(ad){addRegion(ad.dataset.add);setTimeout(()=>$("eRq")?.focus());return}
+  const on=t.closest("[data-one]");if(on){const k=on.dataset.one;draft[k]=draft[k]===on.dataset.v?"":on.dataset.v;on.parentNode.querySelectorAll("[data-one]").forEach(b=>b.setAttribute("aria-pressed",draft[k]===b.dataset.v));return}
+  const ag=t.closest("[data-again]");if(ag){draft.stay.again=draft.stay.again===ag.dataset.again?"":ag.dataset.again;ag.parentNode.querySelectorAll("[data-again]").forEach(b=>b.setAttribute("aria-pressed",draft.stay.again===b.dataset.again));return}
+  if(t.id==="eAddPlan"){draft.plan.push({t:"",x:""});refreshRegs();const ins=document.querySelectorAll('[data-pk="t"]');ins[ins.length-1]?.focus();return}
+  if(t.dataset.rmplan!=null){draft.plan.splice(+t.dataset.rmplan,1);if(!draft.plan.length)draft.plan=[{t:"",x:""}];refreshRegs();return}
+  const cv=t.closest("[data-cover]");if(cv){draft.cover=cv.dataset.cover;refreshRegs();return}
+  const tr=t.closest("[data-tr]");if(tr){const x=tr.dataset.tr;draft.transport=draft.transport.includes(x)?draft.transport.filter(y=>y!==x):[...draft.transport,x];tr.setAttribute("aria-pressed",draft.transport.includes(x));return}
+  const sb=t.closest("[data-star]");if(sb){const n=+sb.dataset.star;draft.rating=draft.rating===n?0:n;refreshRegs();return}
+  if(t.dataset.rmph!=null){draft.photos.splice(+t.dataset.rmph,1);refreshRegs();return}
+  if(t.id==="eSave"){saveDraft();return}
+  if(t.id==="eCancel"){if(assets)for(const p of draft.photos)if(!(draft.orig||[]).includes(p.id))assets.delete(p.id).catch(()=>{});draft=null;ui.mode="view";renderPane();renderMap();return}
+  return}
+ const rg=t.closest(".rg");if(rg){ui.reg=rg.dataset.rc;ui.tab="region";renderPane();renderMap();return}
+ const c=t.closest(".chip[data-k]");if(c){ui[c.dataset.k]=c.dataset.v;renderPane();drawOverlay();return}
+ const lg=t.closest("[data-log]");if(lg){ui.tab="logs";ui.log=lg.dataset.log;ui.delAsk=false;renderPane();renderMap();if(lg.closest("#album"))$("pane").scrollIntoView({block:"start"});return}
+ const m=t.closest("[data-id]");if(m){ui.sel=m.dataset.id;ui.tab="places";renderPane();drawOverlay();paintRegions();if(m.closest("#months")||innerWidth<=860&&m.closest("#plist"))$("pane").scrollIntoView({block:"start"});else $("pane").scrollTop=0;return}
+ if(t.id==="bWant"){updPlace(ui.sel,{want:!st(ui.sel).want});renderPane();drawOverlay();renderBelow();return}
+ if(t.id==="bLogHere"){const p=byId[ui.sel];openEditor({title:p.n,regions:[p.rc]});return}
+ if(t.id==="bLogReg"){openEditor({regions:[ui.reg]});return}
+ if(t.id==="bMark"){const c2=ui.reg;if(MARK[c2]){delete MARK[c2];dbSet("marks",c2,null)}else{MARK[c2]=true;dbSet("marks",c2,{v:true,at:Date.now()})}renderAll();return}
+ if(t.id==="bBack"){ui.log=null;renderPane();return}
+ if(t.id==="bEdit"){const l=LOGS[ui.log];openEditor({id:ui.log,...l,regions:l.regions||[],photos:l.photos||[]});return}
+ if(t.id==="bDel"){if(!ui.delAsk){ui.delAsk=true;renderPane();return}const id=ui.log,l=LOGS[id];delete LOGS[id];dbSet("logs",id,null);if(assets)for(const p of l.photos||[])assets.delete(p.id).catch(()=>{});ui.log=null;ui.delAsk=false;renderAll();return}
+});
+svg.addEventListener("keydown",e=>{const m=e.target.closest(".mk");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();m.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.id==="mon"){updPlace(ui.sel,{month:t.value});renderPane();renderBelow()}
+ if(t.id==="eFile"&&t.files.length){uploadFiles(t.files);t.value=""}
+ if(t.id==="eDate"&&draft)draft.date=t.value;if(t.id==="eDate2"&&draft)draft.date2=t.value});
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.id==="q"){ui.q=t.value;drawOverlay();const v=pl.filter(visiblePl);const tmp=document.createElement("div");tmp.innerHTML=panePlaces();$("plist").replaceWith(tmp.querySelector("#plist"));document.querySelector(".cnt").textContent=v.length+"곳";return}
+ if(!draft)return;
+ if(t.dataset.f){const ks=t.dataset.f.split(".");if(ks.length>1)draft[ks[0]][ks[1]]=t.value;else draft[ks[0]]=t.value;return}
+ if(t.dataset.pi!=null){draft.plan[+t.dataset.pi][t.dataset.pk]=t.value;return}
+ if(t.dataset.cost){draft.cost[t.dataset.cost]=t.value;$("eSum").querySelector("b").textContent=won(costSum(draft.cost));return}
+ const map={eTrN:"transportNote",eTitle:"title",eSeen:"seen",eAte:"ate",eFeel:"feel",eDate:"date",eDate2:"date2"};if(map[t.id]){draft[map[t.id]]=t.value;return}
+ if(t.id==="eRq"){ui.rq=t.value;const q=t.value.trim();const sug=q?REG.filter(r=>!draft.regions.includes(r.c)&&(r.n.includes(q)||r.p.includes(q))).slice(0,6):[];$("eSug").innerHTML=sug.length?`<div class="sugg">${sug.map(r=>`<button data-add="${r.c}">${esc(r.n)} <span class="note">${esc(r.p)}</span></button>`).join("")}</div>`:""}});
+document.addEventListener("keydown",e=>{if(e.target.id==="eRq"&&e.key==="Enter"){e.preventDefault();const b=document.querySelector("#eSug [data-add]");if(b){addRegion(b.dataset.add);setTimeout(()=>$("eRq")?.focus())}}});
+addEventListener("claude:export",e=>{e.detail.setRows("#plist",pl.map(p=>{const s=st(p.id);return{"여행지":p.n,"시군구":RB[p.rc]?.n||p.r,"추천 일정":DUR[p.d][0],"서울에서":p.t,"테마":p.th.join(", "),"가기 좋은 달":p.m.join(", ")+"월","사진 포인트":p.sp,"가고 싶음":s.want?"예":"","계획":s.month||""}}))});
+// ---------- hot reload state
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({ui,draft}));
+const boot=d=>{if(d&&d.ui)ui={...ui,...d.ui,delAsk:false};if(d&&d.draft){draft={plan:[{t:"",x:""}],stay:{},cost:{},transport:[],photos:[],regions:[],...d.draft}}else if(ui.mode==="edit")ui.mode="view";renderAll();loadGeo()};
+// ---------- geo
+async function loadGeo(){
+ try{const r=await fetch("regions.json");const j=await r.json();REG=j.r;PV=j.pv;RB=Object.fromEntries(REG.map(x=>[x.c,x]));buildMap();renderAll()}
+ catch(e){svg.innerHTML='<text x="306" y="286" text-anchor="middle" style="fill:var(--ink);stroke:none">지도를 불러오지 못했어요. 새로고침해 주세요.</text>'}}
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+// ---------- db
+// ---------- backup
+const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+const dataToBlob=d=>{const[h,b64]=d.split(",");const mime=(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg";const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})};
+async function buildBackup(msg){
+ const ids=[...new Set(Object.values(LOGS).flatMap(l=>(l.photos||[]).map(p=>p.id)))];const photos={};let i=0,miss=0;
+ for(const id of ids){i++;msg(`사진 모으는 중 ${i} / ${ids.length}`);
+  try{const b=STANDALONE?await idbGet(id):await (await fetch("/_blob/"+encodeURIComponent(id))).blob();if(b)photos[id]=await blobToData(b);else miss++}catch(e){miss++}}
+ return {json:JSON.stringify({app:"kr-travel-map",v:1,at:new Date().toISOString(),places:S,logs:LOGS,marks:MARK,photos}),n:Object.keys(LOGS).length,p:Object.keys(photos).length,miss}}
+$("bkOut").addEventListener("click",async()=>{const msg=t=>$("bkMsg").textContent=t;
+ try{const b=await buildBackup(msg);const name=`여행지도-백업-${today()}.json`;
+  if(STANDALONE){const f=new File([b.json],name,{type:"application/json"});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(e){}}
+   else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove()}}
+  else{const dl=await window.claude?.use?.("downloads");if(!dl){msg("이 화면에서는 파일을 저장할 수 없어요. claude.ai에서 열어주세요.");return}
+   await dl.save({filename:name,data:new Blob([b.json],{type:"application/json"})})}
+  msg(`기록 ${b.n}개, 사진 ${b.p}장을 담았어요.${b.miss?` 사진 ${b.miss}장은 불러오지 못했어요.`:""}`)}
+ catch(e){msg(e&&e.code==="declined"?"저장을 취소했어요.":"백업을 만들지 못했어요: "+(e&&e.message||""))}});
+$("bkIn").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const msg=t=>$("bkMsg").textContent=t;
+ try{const o=JSON.parse(await f.text());if(o.app!=="kr-travel-map")throw new Error("여행지도 백업 파일이 아니에요");
+  let n=0;const ps=Object.entries(o.photos||{});for(const[id,d]of ps){n++;msg(`사진 넣는 중 ${n} / ${ps.length}`);const b=dataToBlob(String(d));await idbPut(id,b);URLS.set(id,URL.createObjectURL(b))}
+  Object.assign(S,o.places||{});Object.assign(LOGS,o.logs||{});Object.assign(MARK,o.marks||{});saveLocal();renderAll();
+  msg(`기록 ${Object.keys(o.logs||{}).length}개, 사진 ${ps.length}장을 가져왔어요.`)}catch(err){msg("가져오지 못했어요: "+(err&&err.message||""))}});
+// ---------- standalone storage
+let idbP=null;
+function idb(){return idbP||(idbP=new Promise((res,rej)=>{const r=indexedDB.open("krTravelMap",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+const tx=(mode,fn)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction("photos",mode);const q=fn(t.objectStore("photos"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+const idbGet=id=>tx("readonly",s=>s.get(id));
+const idbPut=(id,b)=>tx("readwrite",s=>{s.put(b,id)});
+const idbDel=id=>tx("readwrite",s=>{s.delete(id)});
+if(STANDALONE){
+ $("bkInL").hidden=false;$("bkDesc").textContent="기록과 사진은 이 휴대폰에만 저장돼요. 가끔 백업 파일을 내보내 두세요. claude.ai 지도에서 내보낸 백업도 여기서 가져올 수 있어요.";
+ setSync("이 휴대폰에 저장됨");
+ try{navigator.storage?.persist?.()}catch(e){}
+ assets={upload:async b=>{const id="p"+uid();await idbPut(id,b);URLS.set(id,URL.createObjectURL(b));return{id}},delete:async id=>{await idbDel(id);URLS.delete(id)}};
+ tx("readonly",s=>{const r=s.openCursor();r.onsuccess=()=>{const c=r.result;if(c){URLS.set(c.key,URL.createObjectURL(c.value));c.continue()}};return null}).then(()=>{if(ui.mode!=="edit")renderAll()}).catch(()=>{});
+}
+if(!STANDALONE)(async()=>{try{
+ const d=await window.claude?.use?.("db");if(!d){setSync("이 기기에만 저장 중");return}
+ db=d;
+ window.claude.use("assets").then(a=>{assets=a;if(ui.mode==="edit")refreshRegs()}).catch(()=>{});
+ const tm=setTimeout(()=>setSync("불러오는 중…"),10000);
+ const sub=(col,apply)=>{let first=true;db.collection(col).onSnapshot(snap=>{clearTimeout(tm);
+  const remote={};snap.docs.forEach(x=>{remote[x.id]={...x.data()}});
+  if(first&&!snap.metadata?.fromCache){first=false;apply(remote,true)}else apply(remote,false);
+  saveLocal();setSync("동기화됨");
+  const f=document.activeElement&&/^(e|q|mon)/.test(document.activeElement.id||"");
+  if(!f&&ui.mode!=="edit")renderPane();renderMap();renderBelow()},()=>{clearTimeout(tm);setSync("이 기기에만 저장 중")})};
+ sub("places",(rm,first)=>{if(first&&!Object.keys(rm).length)for(const id in S)if(!rm[id]&&byId[id]){const s=S[id];if(s.want||s.visited||s.month||s.note)updPlace(id,{})}
+  for(const id in rm)if(byId[id]&&!pend.has("places/"+id))S[id]={...S[id],...rm[id]}});
+ sub("logs",(rm,first)=>{const em=!Object.keys(rm).length;if(first&&em){for(const id in LOGS)dbSet("logs",id,LOGS[id])}else for(const id in LOGS)if(!rm[id]&&!pend.has("logs/"+id))delete LOGS[id];
+  for(const id in rm)if(!pend.has("logs/"+id))LOGS[id]=rm[id]});
+ sub("marks",(rm,first)=>{const em=!Object.keys(rm).length;if(first&&em){for(const c in MARK)if(MARK[c])dbSet("marks",c,{v:true,at:Date.now()})}else for(const c in MARK)if(!rm[c]&&!pend.has("marks/"+c))delete MARK[c];
+  for(const c in rm)if(!pend.has("marks/"+c))MARK[c]=!!rm[c].v});
+}catch(e){setSync("이 기기에만 저장 중")}})();
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
