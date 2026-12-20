@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light" id="csm">
+<script>try{if(localStorage.getItem("krTravelMap.theme")==="night"){document.documentElement.classList.add("night");document.getElementById("csm").content="dark"}}catch(e){}</script>
 <title>대한민국 여행지도</title>
 <meta name="claude:search" content="전국 229개 시군구를 다녀올 때마다 색칠해 나가는 대한민국 여행 정복 지도입니다. 여행을 다녀오면 간 곳, 본 것, 먹은 것, 소감과 사진을 기록하고, 추천 여행지와 당일치기·1박 2일·2박 3일 일정, 월별 계획도 볼 수 있습니다. 손으로 그린 듯한 파스텔 하늘색 바다와 연두빛 시군구 지도에 다녀온 지역이 초록으로 칠해지고, 도별 진행 막대와 폴라로이드 사진 앨범이 이어집니다. 색칠 지도, 여행 일기, 방문 기록장.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#fbfaf4,#13221f);--paper:light-dark(#fffefa,#182b28);--ink:light-dark(#29433f,#e3eee9);--mute:light-dark(#6f8781,#9db3ad);
 --sky:light-dark(#d7ecf2,#16323a);--sea:light-dark(#cfe6ee,#183a44);--sea2:light-dark(#bfdde8,#1d4450);--ripple:light-dark(#e3f2f6,#21505c);--ripple2:light-dark(#b3d6e3,#2a5d6a);
 --land:light-dark(#f6f4e6,#27423d);--edge:light-dark(#d9d4bd,#3a5a53);--pedge:light-dark(#9fb4a3,#5f8378);
@@ -16,7 +18,7 @@
 --v1:light-dark(#a7dbb5,#4f8f6c);--v2:light-dark(#72c093,#6fb38c);--vt:light-dark(#2f5d45,#e9f6ee);--dr:light-dark(#bfe0f0,#3f6f86);
 --day:#f2c46d;--n1:#76addb;--n2:#b493d6;--acc:light-dark(#4d9bc4,#7fbfe0);--accink:#fff;--grn:light-dark(#5fae84,#7cc79c);
 --hand:"Gaegu","Gowun Dodum",cursive;--r:16px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.night{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
@@ -145,6 +147,11 @@ section.sec>p{margin:0 0 16px;color:var(--mute)}
 footer{padding-top:16px;padding-bottom:28px;color:var(--mute);font-size:13px}
 #sync{font-size:13px;color:var(--mute)}
 label.btn{display:inline-flex;align-items:center}
+.zm{margin-left:auto;display:flex;gap:4px}.zm .mchip{min-width:40px;min-height:40px;font-size:18px;padding:0 10px}.zm #zAll{font-size:14px}
+.mapbar .hint{order:3;flex-basis:100%;width:max-content;max-width:100%}
+#map{touch-action:pan-x pan-y}#map.zoomed{touch-action:none}
+#ov text{font-size:1em;stroke-width:.24em}#ov text.big{font-size:1.25em}#ov text.rl{font-size:.82em;stroke-width:.18em}
+.nt{border-color:light-dark(#8fbfd0,#4d8090)}
 .grp{border:1.5px solid var(--line);border-radius:var(--r);padding:4px 14px 14px;margin-top:14px;background:var(--paper)}
 .grp.e{background:var(--bg)}
 .grp h3{font-family:var(--hand);font-size:22px;margin:8px 0 0;color:light-dark(#2f6f57,#bfe8cf)}
@@ -184,12 +191,13 @@ p.one{font-family:var(--hand);font-size:22px;line-height:1.3;margin:8px 0;color:
   <div class="stat"><b id="sReg">0<i> / 229</i></b><div class="prog"><i id="sBar" style="width:0"></i></div><span>정복한 시군구</span></div>
   <div class="stat"><b id="sLog">0</b><span>여행 기록</span></div>
   <div class="stat"><b id="sPh">0</b><span>사진</span></div>
+  <button class="mchip nt" id="tNight" aria-pressed="false">밤 모드</button>
   <button class="cta" id="newLog">+ 여행 기록하기</button>
  </div>
 </header>
 <main>
  <div id="mapwrap">
-  <div class="mapbar"><button class="mchip" id="tPl" aria-pressed="true">추천 여행지 표시</button><span class="hint" id="hint" hidden>지도에서 다녀온 시군구를 눌러 추가하세요</span></div>
+  <div class="mapbar"><button class="mchip" id="tPl" aria-pressed="true">추천 여행지 표시</button><span class="zm"><button class="mchip" id="zIn" aria-label="확대">+</button><button class="mchip" id="zOut" aria-label="축소">−</button><button class="mchip" id="zAll">전체</button></span><span class="hint" id="hint" hidden>지도에서 다녀온 시군구를 눌러 추가하세요</span></div>
   <svg id="map" viewBox="0 0 612 572" role="img" aria-label="대한민국 시군구 지도"><text x="306" y="286" text-anchor="middle" style="fill:var(--ink);stroke:none">지도 불러오는 중…</text></svg>
  </div>
  <div class="side">
@@ -314,7 +322,7 @@ function updPlace(id,patch){S[id]={...st(id),...patch};const s=S[id];dbSet("plac
 const svg=$("map");
 function buildMap(){
  const rose=(x,y)=>`<g class="rose"><circle cx="${x}" cy="${y}" r="16"/><path d="M${x} ${y-24}L${x+5} ${y}L${x} ${y+24}L${x-5} ${y}Z M${x-24} ${y}L${x} ${y-4}L${x+24} ${y}L${x} ${y+4}Z"/><text x="${x}" y="${y-28}" text-anchor="middle" style="stroke:none;fill:currentColor;font-size:13px">N</text></g>`;
- svg.innerHTML=`<text class="seat" x="530" y="330" text-anchor="middle">동해</text><text class="seat" x="48" y="330" text-anchor="middle">서해</text><text class="seat" x="400" y="560" text-anchor="middle">남해</text>`+rose(560,470)+
+ svg.innerHTML=`<text class="seat" x="530" y="330" text-anchor="middle">동해</text><text class="seat" x="48" y="330" text-anchor="middle">서해</text><text class="seat" x="400" y="560" text-anchor="middle">남해</text>`+rose(520,480)+
  `<defs><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></defs>`+
  `<g filter="url(#wob)">${["h1","h2","h3"].map(c=>PV.map(d=>`<path class="${c}" d="${d}"/>`).join("")).join("")}</g>`+
  `<g id="rg">${REG.map(r=>`<path class="rg" data-rc="${r.c}" d="${r.d}"><title>${esc(r.n)}</title></path>`).join("")}</g>`+
@@ -333,27 +341,32 @@ function visiblePl(p){
  if(ui.st==="done"&&!v[p.rc]&&!s.visited)return false;
  if(ui.q){const q=ui.q.trim();if(q&&![p.n,p.r,p.sp,p.ds,p.th.join(" "),RB[p.rc]?.n].join(" ").includes(q))return false}
  return true}
+let VB={x:0,y:0,w:612,h:572};
+function setVB(v){const w=Math.min(612,Math.max(110,v.w)),h=w*572/612;VB={w,h,x:Math.min(612-w,Math.max(0,v.x+(v.w-w)/2*0)),y:Math.min(572-h,Math.max(0,v.y))};
+ svg.setAttribute("viewBox",`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);svg.classList.toggle("zoomed",VB.w<611);drawOverlay()}
+function zoomAt(f,cx,cy){const w=Math.min(612,Math.max(110,VB.w/f)),h=w*572/612;if(cx==null){cx=VB.x+VB.w/2;cy=VB.y+VB.h/2}
+ const rx=(cx-VB.x)/VB.w,ry=(cy-VB.y)/VB.h;setVB({x:cx-rx*w,y:cy-ry*h,w,h})}
 function drawOverlay(){
  const ov=$("ov");if(!ov)return;
- const vis=ui.showPl?pl.filter(visiblePl):[];const set=new Set(vis.map(p=>p.id));const v=visits();
- const [hx,hy]=P(37.5665,126.978);
- let h=`<rect x="${hx-4.5}" y="${hy-4.5}" width="9" height="9" transform="rotate(45 ${hx} ${hy})" fill="var(--ink)" stroke="#fff" stroke-width="1.5"/>`;
- const boxes=[[hx-6,hy-6,hx+6,hy+6],...vis.map(p=>{const[x,y]=P(p.lat,p.lon);return[x-7,y-7,x+7,y+7]})];
- const fits=b=>b[0]>=0&&b[2]<=612&&!boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
- // selected region label first
+ const W=svg.clientWidth||600,u=VB.w/W,fs=13.5*u,cw=fs*.95,mr=6*u;ov.style.fontSize=fs+"px";
+ const vis=ui.showPl?pl.filter(visiblePl):[];const v=visits();
+ const [hx,hy]=P(37.5665,126.978);const hs=4.5*u;
+ let h=`<rect x="${hx-hs}" y="${hy-hs}" width="${hs*2}" height="${hs*2}" transform="rotate(45 ${hx} ${hy})" fill="var(--ink)" stroke="#fff" stroke-width="${1.5*u}"/>`;
+ const boxes=[[hx-hs-1,hy-hs-1,hx+hs+1,hy+hs+1],...vis.map(p=>{const[x,y]=P(p.lat,p.lon);return[x-mr-1,y-mr-1,x+mr+1,y+mr+1]})];
+ const X0=VB.x,X1=VB.x+VB.w,Y0=VB.y,Y1=VB.y+VB.h;
+ const fits=b=>b[0]>=X0&&b[2]<=X1&&b[1]>=Y0&&b[3]<=Y1&&!boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
  const labs=[];
  const selR=ui.tab==="region"&&ui.reg&&RB[ui.reg];
- if(selR){const w=selR.s.length*13+4;labs.push(`<text class="big" x="${selR.x}" y="${selR.y+4}" text-anchor="middle">${esc(selR.s)}</text>`);boxes.push([selR.x-w/2,selR.y-9,selR.x+w/2,selR.y+7])}
+ if(selR){const w=selR.s.length*cw*1.25;labs.push(`<text class="big" x="${selR.x}" y="${selR.y+fs*.4}" text-anchor="middle">${esc(selR.s)}</text>`);boxes.push([selR.x-w/2,selR.y-fs*.8,selR.x+w/2,selR.y+fs*.6])}
  const order=[...vis].sort((a,b)=>(b.id===ui.sel)-(a.id===ui.sel)||({"2n":0,"1n":1,day:2}[a.d]-{"2n":0,"1n":1,day:2}[b.d]));
- const lab={};
- for(const p of order){const[x,y]=P(p.lat,p.lon);const w=p.n.length*11+4;
-  for(const c of [[x+9,y+4,"start",[x+7,y-7,x+9+w,y+7]],[x-9,y+4,"end",[x-9-w,y-7,x-7,y+7]],[x,y-10,"middle",[x-w/2,y-22,x+w/2,y-8]],[x,y+19,"middle",[x-w/2,y+7,x+w/2,y+21]]]){if(p.id===ui.sel&&ui.tab==="places"||fits(c[3])){boxes.push(c[3]);lab[p.id]=c;break}}}
- // visited region labels where space
- for(const r of REG){if(!v[r.c]||r===selR)continue;const w=r.s.length*10;const b=[r.x-w/2,r.y-7,r.x+w/2,r.y+4];if(fits(b)){boxes.push(b);labs.push(`<text class="rl" x="${r.x}" y="${r.y+2}" text-anchor="middle">${esc(r.s)}</text>`)}}
+ const lab={};const g=mr+2*u,hh=fs*.55;
+ for(const p of order){const[x,y]=P(p.lat,p.lon);const sel=p.id===ui.sel&&ui.tab==="places";const w=p.n.length*cw*(sel?1.25:1)+2*u;
+  for(const c of [[x+g,y+fs*.35,"start",[x+g,y-hh,x+g+w,y+hh]],[x-g,y+fs*.35,"end",[x-g-w,y-hh,x-g,y+hh]],[x,y-g-fs*.25,"middle",[x-w/2,y-g-fs,x+w/2,y-g]],[x,y+g+fs*.85,"middle",[x-w/2,y+g,x+w/2,y+g+fs]]]){if(sel||fits(c[3])){boxes.push(c[3]);lab[p.id]=c;break}}}
+ for(const r of REG){if(!v[r.c]||r===selR)continue;const w=r.s.length*cw*.82;const b=[r.x-w/2,r.y-fs*.45,r.x+w/2,r.y+fs*.4];if(fits(b)){boxes.push(b);labs.push(`<text class="rl" x="${r.x}" y="${r.y+fs*.28}" text-anchor="middle">${esc(r.s)}</text>`)}}
  h+=labs.join("");
- h+=vis.map(p=>{const[x,y]=P(p.lat,p.lon),s=st(p.id),sel=p.id===ui.sel&&ui.tab==="places";const c=DUR[p.d][1],r=sel?8:5.5;
+ h+=vis.map(p=>{const[x,y]=P(p.lat,p.lon),s=st(p.id),sel=p.id===ui.sel&&ui.tab==="places";const c=DUR[p.d][1],r=sel?mr*1.4:mr;
   const L=lab[p.id]?`<text x="${lab[p.id][0]}" y="${lab[p.id][1]}" text-anchor="${lab[p.id][2]}" class="${sel?"big":""}">${esc(p.n)}</text>`:"";
-  return `<g class="mk${sel?" sel":""}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)} ${DUR[p.d][0]}"><circle class="d" cx="${x}" cy="${y}" r="${r}" fill="${c}"/>${s.want?`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`:""}<circle cx="${x}" cy="${y}" r="12" fill="transparent"/>${L}</g>`}).join("");
+  return `<g class="mk${sel?" sel":""}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)} ${DUR[p.d][0]}"><circle class="d" cx="${x}" cy="${y}" r="${r}" fill="${c}" style="stroke-width:${1.8*u}"/>${s.want?`<circle cx="${x}" cy="${y}" r="${r*.38}" fill="#fff"/>`:""}<circle cx="${x}" cy="${y}" r="${Math.max(r+4*u,14*u)}" fill="transparent"/>${L}</g>`}).join("");
  ov.innerHTML=h}
 // ---------- panes
 function tabs(){for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===ui.tab&&ui.mode==="view");$("hint").hidden=ui.mode!=="edit";$("tPl").setAttribute("aria-pressed",ui.showPl)}
@@ -495,6 +508,7 @@ function saveDraft(){
 // ---------- events
 document.addEventListener("click",async e=>{
  const t=e.target;
+ if(window.__mapDrag&&t.closest("#map"))return;
  const tb=t.closest(".tabs button");if(tb){ui.mode==="edit"||(ui.tab=tb.dataset.tab,ui.log=ui.tab==="logs"?null:ui.log,ui.delAsk=false);if(ui.mode!=="edit"){renderPane();renderMap()}return}
  if(t.id==="tPl"){ui.showPl=!ui.showPl;tabs();drawOverlay();return}
  if(t.id==="newLog"||t.id==="bNew2"){openEditor({});return}
@@ -527,6 +541,22 @@ document.addEventListener("click",async e=>{
  if(t.id==="bEdit"){const l=LOGS[ui.log];openEditor({id:ui.log,...l,regions:l.regions||[],photos:l.photos||[]});return}
  if(t.id==="bDel"){if(!ui.delAsk){ui.delAsk=true;renderPane();return}const id=ui.log,l=LOGS[id];delete LOGS[id];dbSet("logs",id,null);if(assets)for(const p of l.photos||[])assets.delete(p.id).catch(()=>{});ui.log=null;ui.delAsk=false;renderAll();return}
 });
+$("zIn").addEventListener("click",()=>zoomAt(1.6));$("zOut").addEventListener("click",()=>zoomAt(1/1.6));$("zAll").addEventListener("click",()=>setVB({x:0,y:0,w:612,h:572}));
+function syncNight(){const n=document.documentElement.classList.contains("night");$("tNight").textContent=n?"낮 모드":"밤 모드";$("tNight").setAttribute("aria-pressed",n)}
+$("tNight").addEventListener("click",()=>{const n=document.documentElement.classList.toggle("night");$("csm").content=n?"dark":"only light";try{localStorage.setItem("krTravelMap.theme",n?"night":"day")}catch(e){}syncNight()});syncNight();
+{const pts=new Map();let start=null,drag=false;
+ const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect();return[VB.x+(cx-r.left)/r.width*VB.w,VB.y+(cy-r.top)/r.height*VB.h]};
+ svg.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag=false;
+  if(pts.size===1)start={x:e.clientX,y:e.clientY,vb:{...VB}};
+  if(pts.size===2){const[a,b]=[...pts.values()];start={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:{...VB},m:toSvg((a[0]+b[0])/2,(a[1]+b[1])/2)}}});
+ svg.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId)||!start)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2&&start.d){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);VB={...start.vb};zoomAt(d/start.d,start.m[0],start.m[1]);drag=true;return}
+  if(pts.size===1&&start.vb&&start.x!=null&&VB.w<611){const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)+Math.abs(dy)>6){drag=true;svg.setPointerCapture?.(e.pointerId)}
+   if(drag){const r=svg.getBoundingClientRect();const k=VB.w/r.width;VB={...VB};setVB({x:start.vb.x-dx*k,y:start.vb.y-dy*k,w:VB.w,h:VB.h})}}});
+ const end=e=>{pts.delete(e.pointerId);if(pts.size===0){start=null;if(drag){window.__mapDrag=true;setTimeout(()=>window.__mapDrag=false,50)}}else if(pts.size===1){const[a]=[...pts.values()];start={x:a[0],y:a[1],vb:{...VB}}}};
+ svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+ svg.addEventListener("wheel",e=>{if(!e.ctrlKey&&VB.w>=611)return;e.preventDefault();const[x,y]=toSvg(e.clientX,e.clientY);zoomAt(e.deltaY<0?1.2:1/1.2,x,y)},{passive:false});
+ const roMap=new ResizeObserver(()=>drawOverlay());roMap.observe(svg);}
 svg.addEventListener("keydown",e=>{const m=e.target.closest(".mk");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();m.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 document.addEventListener("change",e=>{const t=e.target;
  if(t.id==="mon"){updPlace(ui.sel,{month:t.value});renderPane();renderBelow()}
