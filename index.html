@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light" id="csm">
 <script>try{if(localStorage.getItem("krTravelMap.theme")==="night"){document.documentElement.classList.add("night");document.getElementById("csm").content="dark"}}catch(e){}
-window.LOOKS={pastel:{f:""},mini:{f:"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"},mag:{f:"https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap",f2:"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"}};
+window.LOOKS={pastel:{f:""},mini:{f:"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"}};
 window.setLook=function(k){if(!LOOKS[k])k="pastel";var d=document.documentElement;if(k==="pastel")d.removeAttribute("data-theme");else d.setAttribute("data-theme",k);var L=LOOKS[k];[L.f,L.f2].forEach(function(u){if(u&&!document.querySelector('link[href="'+u+'"]')){var l=document.createElement("link");l.rel="stylesheet";l.href=u;document.head.appendChild(l)}});return k};
 try{setLook(localStorage.getItem("krTravelMap.look")||"pastel")}catch(e){}</script>
 <title>대한민국 여행지도</title>
@@ -267,45 +267,6 @@ img.fimg{width:100%;max-height:200px;object-fit:cover;border-radius:10px;display
 [data-theme=mini] .mc.has{background:var(--chipon);border-color:var(--chipb)}
 [data-theme=mini] .stars button.on{color:var(--ink)}
 
-:root[data-theme=mag]{
---bg:light-dark(#f2eee5,#15130f);--paper:light-dark(#faf7f0,#1c1a15);--ink:light-dark(#141414,#ece6d8);--mute:light-dark(#77705f,#a39d8f);
---sky:var(--bg);--sea:light-dark(#e2e5e0,#1a2022);--sea2:var(--sea);--ripple:var(--sea);--ripple2:var(--sea);
---land:light-dark(#faf7f0,#26231d);--edge:light-dark(#d2cab8,#3d382e);--pedge:light-dark(#7d7564,#6a6252);
---line:light-dark(#ddd6c6,#302c24);--card:light-dark(#ebe5d6,#24211b);
---v1:light-dark(#bccdb6,#495f45);--v2:light-dark(#63805d,#7d9e76);--vt:light-dark(#13230f,#f1f5ec);--dr:light-dark(#c3d0d8,#3b4c59);
---acc:light-dark(#1f3a5f,#9db6d6);--grn:light-dark(#1f3a5f,#3d5f8a);
---head:var(--ink);--head2:light-dark(#1f3a5f,#9db6d6);--dash:var(--ink);--rule:var(--ink);--chipb:var(--ink);--coast:light-dark(#3d3a33,#8f8878);
---chipon:light-dark(#e6dfcf,#33302a);--navon:transparent;--ctash:transparent;
---hand:"Noto Serif KR","Nanum Myeongjo",serif;--body:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;--r:2px}
-[data-theme=mag] h1,[data-theme=mag] h2,[data-theme=mag] h3,[data-theme=mag] .stat b,[data-theme=mag] .ac b{font-weight:900;letter-spacing:-.04em}
-[data-theme=mag] h1::before{content:"KOREA  ·  TRAVEL JOURNAL";display:block;font:600 10px/1 var(--body);letter-spacing:.32em;margin-bottom:8px;color:var(--mute)}
-[data-theme=mag] header{border-bottom:2px solid var(--ink)}
-[data-theme=mag] section.sec h2{border-top:2px solid var(--ink);padding-top:12px}
-[data-theme=mag] section.sec h2::after{content:"";display:block;width:28px;height:3px;background:var(--acc);margin-top:10px}
-[data-theme=mag] .sech{border-top:2px solid var(--ink);padding-top:12px}[data-theme=mag] .sech h2{border-top:0;padding-top:0}
-[data-theme=mag] .stat span,[data-theme=mag] .lab,[data-theme=mag] .grp h4{text-transform:uppercase;letter-spacing:.12em;font-size:11px}
-[data-theme=mag] #map .h1,[data-theme=mag] #map .h2,[data-theme=mag] #map .h3{display:none}
-[data-theme=mag] #map text.seat{font-style:italic;font-size:15px;letter-spacing:.5em;fill:var(--mute)}
-[data-theme=mag] #map .rg{stroke-width:.45}
-[data-theme=mag] #map .coast{stroke-width:1.4}
-[data-theme=mag] .mchip,[data-theme=mag] .chip,[data-theme=mag] .btn,[data-theme=mag] .cta,[data-theme=mag] .tabs button,[data-theme=mag] .rchip,[data-theme=mag] .tag,[data-theme=mag] .pl button,[data-theme=mag] .hint{border-radius:0}
-[data-theme=mag] .mchip[aria-pressed=true],[data-theme=mag] .hint{background:var(--ink);color:var(--paper)}
-[data-theme=mag] .tabs button[aria-selected=true]{background:none;box-shadow:inset 0 -2px 0 var(--ink)}
-[data-theme=mag] .bnav{border-top:2px solid var(--ink)}
-[data-theme=mag] .bnav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--ink);border-radius:0}
-[data-theme=mag] .bnav span{text-transform:uppercase;letter-spacing:.06em}
-[data-theme=mag] .album{gap:26px 18px}
-[data-theme=mag] .ac,[data-theme=mag] .ac:nth-child(even){box-shadow:none;border:0;border-radius:0;background:none;color:var(--ink)}
-[data-theme=mag] .ac .cv{background:var(--card);color:var(--mute)}
-[data-theme=mag] .ac div.tx{padding:10px 0 0;border-top:1px solid var(--ink);margin-top:8px}
-[data-theme=mag] .ac b{font-size:21px}
-[data-theme=mag] .ac i{color:var(--ink);font-style:italic;font-weight:500}
-[data-theme=mag] .ac span{color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
-[data-theme=mag] img.best,[data-theme=mag] .gal img,[data-theme=mag] .ph img,[data-theme=mag] .thumb{border-radius:0}
-[data-theme=mag] p.one{font-style:italic;font-weight:500;border-left:3px solid var(--acc);padding-left:12px}
-[data-theme=mag] .mc,[data-theme=mag] .grp{border-color:var(--ink)}
-[data-theme=mag] .mc.has{background:var(--chipon)}
-[data-theme=mag] .stars button.on{color:var(--ink)}
 /* theme picker */
 .thm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
 .thm button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:grid;gap:8px}
@@ -378,10 +339,9 @@ img.fimg{width:100%;max-height:200px;object-fit:cover;border-radius:10px;display
  <div class="thm" id="thm">
   <button data-look="pastel"><span class="sw" style="background:#cfe6ee"><i style="left:14%;top:18%;width:46%;height:64%;background:#f6f4e6;border-radius:40% 50% 45% 55%"></i><i style="left:30%;top:36%;width:20%;height:26%;background:#72c093;border-radius:40%"></i></span><b>파스텔</b><small>하늘색 바다와 연두빛, 지금까지의 화면</small></button>
   <button data-look="mini"><span class="sw" style="background:#eef1f1"><i style="left:14%;top:18%;width:46%;height:64%;background:#fff;border:1px solid #e0e3e1"></i><i style="left:30%;top:36%;width:20%;height:26%;background:#88ae9e"></i><i style="right:10%;bottom:14%;width:22%;height:6px;background:#1f2321;border-radius:3px"></i></span><b>미니멀</b><small>흰 바탕, 가는 선, 깔끔한 고딕</small></button>
-  <button data-look="mag"><span class="sw" style="background:#f2eee5;border:1px solid #141414"><i style="left:10%;top:14%;width:56%;height:4px;background:#141414"></i><i style="left:10%;top:28%;font:900 15px/1 'Noto Serif KR',serif;color:#141414;font-style:normal">Journal</i><i style="left:10%;bottom:14%;width:34%;height:30%;background:#63805d"></i><i style="left:48%;bottom:14%;width:22%;height:30%;background:#1f3a5f"></i></span><b>매거진</b><small>종이 질감, 굵은 명조 제목, 검은 줄</small></button>
  </div>
  <h2 style="margin-top:22px;font-size:19px">밤 모드</h2>
- <p>밤에는 어두운 화면으로 바꿀 수 있어요. 어떤 테마에서도 쓸 수 있어요.</p>
+ <p>밤에는 어두운 화면으로 바꿀 수 있어요. 두 테마 모두에서 쓸 수 있어요.</p>
  <div class="acts"><button class="btn" id="tNight" aria-pressed="false">밤 모드</button></div>
 </section>
 <section class="sec band" id="cloud" hidden>
