@@ -478,39 +478,65 @@ function buildMap(){
  (()=>{const[x,y]=P(37.241,131.865);return `<circle cx="${x}" cy="${y}" r="2" fill="var(--land)"/><text x="${x-4}" y="${y+14}" text-anchor="end" style="font-size:10px">독도</text>`})()+
  '<g id="ov"></g>'}
 // ---------- fill modes
-function makeArt(){
- let s=20261221;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- const X0=90,X1=450,BOT=470;
+// 완성 그림: 내 사진들의 색(밝기·색감)과 사진 목록으로 사람마다 다른 그림을 그려요
+const hex=c=>"#"+c.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,"0")).join("");
+const mix=(c,d,k)=>c.map((x,i)=>x+(d[i]-x)*k);
+const lumOf=c=>.299*c[0]+.587*c[1]+.114*c[2];
+function hsv(c){const[r,g,b]=c.map(x=>x/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]}
+function artColors(pal){
+ const D={sky:["#f4cdb0","#f6e0c8","#e6eadf","#d4e6ea"],sun:"#ef9f6e",halo:"#f7cf9f",layers:["#cbdde0","#b5d0d1","#9ec3be","#88b6a8","#72a894","#5f9a82","#4d8b72","#3e7b64","#316b58","#275d4d"],sea:["#6d9fb5","#3d6f88"],tree:"#1f4a3f",wave:"#eaf4f7"};
+ if(!pal||pal.length<4)return D;
+ const W=[255,255,255],K=[20,24,22];const byL=[...pal].sort((x,y)=>lumOf(y)-lumOf(x));
+ const q=f=>byL[Math.min(byL.length-1,Math.floor(f*(byL.length-1)))];
+ const sky=[mix(q(0),W,.35),mix(q(.06),W,.45),mix(q(.14),W,.55),mix(q(.22),W,.5)].map(hex);
+ const sat=[...pal].sort((x,y)=>{const a=hsv(x),b=hsv(y);return b[1]*b[2]-a[1]*a[2]});const warm=sat.find(c=>{const h=hsv(c)[0];return h<55||h>320})||sat[0];
+ const sv=c=>{const h=hsv(c);return h[1]*h[2]};const mid=sat.find(c=>{const l=lumOf(c);return l>70&&l<190})||q(.5);
+ const darks=byL.slice(Math.floor(byL.length*.7));const dark=mix([...darks].sort((x,y)=>sv(y)-sv(x))[0]||q(1),K,.25),light=mix(q(.15),mid,.3);
+ const layers=[];for(let i=0;i<10;i++){const f=i/9,c=f<.5?mix(light,mid,f*2):mix(mid,dark,(f-.5)*2);layers.push(hex(mix(c,W,.42-i*.042)))}
+ const blue=sat.find(c=>{const h=hsv(c)[0];return h>170&&h<260})||q(.8);
+ return{sky,sun:hex(mix(warm,W,.1)),halo:hex(mix(warm,W,.45)),layers,sea:[hex(mix(blue,W,.15)),hex(mix(blue,K,.3))],tree:hex(mix(q(1),K,.5)),wave:hex(mix(q(0),W,.6))}}
+function makeArt(pal,seed){
+ let s=seed||20261221;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const A=artColors(pal),X0=90,X1=450,BOT=470;
  function ridge(base,amp,rough){let pts=[[X0,base+rnd()*20],[X1,base+rnd()*20]];
   let a=amp;for(let k=0;k<8;k++){const n=[];for(let i=0;i<pts.length-1;i++){const[p,q]=[pts[i],pts[i+1]];n.push(p,[(p[0]+q[0])/2,(p[1]+q[1])/2-(rnd()-.4)*a])}n.push(pts[pts.length-1]);pts=n;a*=rough}
   return pts}
  const d=pts=>`M${X0} ${BOT}L`+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")+`L${X1} ${BOT}Z`;
  const top=pts=>"M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
- const C=["#cbdde0","#b5d0d1","#9ec3be","#88b6a8","#72a894","#5f9a82","#4d8b72","#3e7b64","#316b58","#275d4d"];
- let o=`<defs><linearGradient id="aSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4cdb0"/><stop offset=".18" stop-color="#f6e0c8"/><stop offset=".4" stop-color="#e6eadf"/><stop offset="1" stop-color="#d4e6ea"/></linearGradient>
- <radialGradient id="aSun"><stop offset="0" stop-color="#fbe3bf"/><stop offset=".45" stop-color="#f7cf9f" stop-opacity=".8"/><stop offset="1" stop-color="#f7cf9f" stop-opacity="0"/></radialGradient>
- <linearGradient id="aSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d9fb5"/><stop offset="1" stop-color="#3d6f88"/></linearGradient></defs>
+ const sx=270+rnd()*110,sy=80+rnd()*60;
+ let o=`<defs><linearGradient id="aSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${A.sky[0]}"/><stop offset=".18" stop-color="${A.sky[1]}"/><stop offset=".4" stop-color="${A.sky[2]}"/><stop offset="1" stop-color="${A.sky[3]}"/></linearGradient>
+ <radialGradient id="aSun"><stop offset="0" stop-color="${A.halo}"/><stop offset=".45" stop-color="${A.halo}" stop-opacity=".8"/><stop offset="1" stop-color="${A.halo}" stop-opacity="0"/></radialGradient>
+ <linearGradient id="aSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${A.sea[0]}"/><stop offset="1" stop-color="${A.sea[1]}"/></linearGradient></defs>
  <rect x="0" y="0" width="612" height="572" fill="url(#aSky)"/>
- <circle cx="330" cy="112" r="110" fill="url(#aSun)"/><circle cx="330" cy="112" r="34" fill="#ef9f6e"/>`;
- [[250,52,"M0 0"],[262,42,""],[276,60,""],[300,48,""],[350,66,""]].forEach(([x,y])=>{o+=`<path d="M${x} ${y}q5 -5 9 0q4 -5 9 0" fill="none" stroke="#6b625a" stroke-width="1.3" stroke-linecap="round"/>`});
+ <circle cx="${sx}" cy="${sy}" r="110" fill="url(#aSun)"/><circle cx="${sx}" cy="${sy}" r="34" fill="${A.sun}"/>`;
+ for(let i=0;i<5;i++){const x=sx-90+rnd()*70,y=sy-70+rnd()*40;o+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}q5 -5 9 0q4 -5 9 0" fill="none" stroke="#6b625a" stroke-width="1.3" stroke-linecap="round"/>`}
  [[170,90,60],[150,140,46],[360,30,40]].forEach(([x,y,w])=>{o+=`<path d="M${x} ${y}h${w}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>`});
  const bases=[150,176,205,236,268,300,332,362,390,414];
- bases.forEach((b,i)=>{const p=ridge(b,100-i*5,.55);o+=`<path d="${d(p)}" fill="${C[i]}"/><path d="${top(p)}" fill="none" stroke="#fff" stroke-opacity="${.45-i*.03}" stroke-width="1.2"/>`;
-  if(i>=5)for(let k=0;k<14;k++){const q=p[Math.floor(rnd()*p.length)],h=7+rnd()*7+i;o+=`<path d="M${q[0].toFixed(1)} ${(q[1]-h+2).toFixed(1)}l${(h*.3).toFixed(1)} ${h.toFixed(1)}h${(-h*.6).toFixed(1)}z" fill="#1f4a3f" opacity=".5"/>`}});
+ bases.forEach((b,i)=>{const p=ridge(b,100-i*5,.55);o+=`<path d="${d(p)}" fill="${A.layers[i]}"/><path d="${top(p)}" fill="none" stroke="#fff" stroke-opacity="${.45-i*.03}" stroke-width="1.2"/>`;
+  if(i>=5)for(let k=0;k<14;k++){const q=p[Math.floor(rnd()*p.length)],h=7+rnd()*7+i;o+=`<path d="M${q[0].toFixed(1)} ${(q[1]-h+2).toFixed(1)}l${(h*.3).toFixed(1)} ${h.toFixed(1)}h${(-h*.6).toFixed(1)}z" fill="${A.tree}" opacity=".5"/>`}});
  o+=`<path d="M0 430 Q120 420 250 430 T520 426 L612 428 V572 H0Z" fill="url(#aSea)"/>`;
- for(let i=0;i<70;i++){const x=rnd()*500+40,y=436+rnd()*130,w=8+rnd()*14;o+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(w/4).toFixed(1)} -3 ${(w/2).toFixed(1)} 0t${(w/2).toFixed(1)} 0" fill="none" stroke="#eaf4f7" stroke-width="1" opacity=".75"/>`}
- // Hallasan on Jeju
- o+=`<path d="M128 548 Q150 532 166 522 Q170 518 175 522 Q190 532 210 546Z" fill="#4d8b72"/><path d="M162 525 Q168 519 176 524" fill="none" stroke="#fff" stroke-width="1.4"/>`;
- // little boat
+ for(let i=0;i<70;i++){const x=rnd()*500+40,y=436+rnd()*130,w=8+rnd()*14;o+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(w/4).toFixed(1)} -3 ${(w/2).toFixed(1)} 0t${(w/2).toFixed(1)} 0" fill="none" stroke="${A.wave}" stroke-width="1" opacity=".75"/>`}
+ o+=`<path d="M128 548 Q150 532 166 522 Q170 518 175 522 Q190 532 210 546Z" fill="${A.layers[6]}"/><path d="M162 525 Q168 519 176 524" fill="none" stroke="#fff" stroke-width="1.4"/>`;
  o+=`<path d="M300 500h16l-3 4h-10z" fill="#5b4636"/><path d="M308 499v-10l6 9z" fill="#fff"/>`;
  return o}
+async function photoPalette(){
+ const ids=[...new Set(logs().flatMap(l=>(l.photos||[]).map(p=>p.id)))];
+ let seed=7;for(const ch of ids.join("|"))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
+ const cv=document.createElement("canvas");cv.width=cv.height=12;const g=cv.getContext("2d",{willReadFrequently:true});const out=[];
+ for(const id of ids.slice(0,300)){const u=photoUrl({id});if(!u)continue;
+  try{const im=new Image();im.src=u;await im.decode();g.drawImage(im,0,0,12,12);const px=g.getImageData(0,0,12,12).data;
+   for(let r=0;r<3;r++){const c=[0,0,0];for(let y=r*4;y<r*4+4;y++)for(let x=0;x<12;x++){const i=(y*12+x)*4;c[0]+=px[i];c[1]+=px[i+1];c[2]+=px[i+2]}out.push(c.map(v=>v/48))}}catch(e){}}
+ return{pal:out,seed}}
+let ARTBUSY=false,ARTK="";
+const artKey=()=>{let n=0,r=0;for(const l of Object.values(LOGS))for(const p of l.photos||[]){n++;if(photoUrl(p))r++}return n+":"+r};
+async function buildArt(){if(ARTBUSY)return;ARTBUSY=true;try{const{pal,seed}=await photoPalette();ARTS=makeArt(pal,seed)}catch(e){ARTS=makeArt()}ARTBUSY=false;paintRegions()}
 let FILL="photo";try{if(localStorage.getItem("krTravelMap.fill")==="pic")FILL="pic"}catch(e){}
 let ARTS="";const BB={};
 function rbox(r){if(BB[r.c])return BB[r.c];const n=r.d.match(/-?\d+(?:\.\d+)?/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i+1<n.length;i+=2){const x=n[i],y=n[i+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return BB[r.c]={x:x0,y:y0,w:x1-x0,h:y1-y0}}
 function regionPhotos(){const m={};for(const l of logs()){const ps=l.photos||[];if(!ps.length)continue;const c=coverOf(l),u=photoUrl(c);if(!u)continue;for(const rc of l.regions||[])if(!m[rc])m[rc]=u}return m}
 function paintFill(v){const L=$("fillL");if(!L)return;const edit=ui.mode==="edit";const done=REG.length&&REG.every(r=>v[r.c]);const mode=done?FILL:"photo";svg.classList.toggle("pic",mode==="pic"&&!edit);let h="";
  if(!edit&&mode==="photo"){const m=regionPhotos();for(const r of REG){const u=m[r.c];if(!u||!v[r.c])continue;const b=rbox(r),pad=1;h+=`<clipPath id="fc${r.c}"><path d="${r.d}"/></clipPath><image href="${esc(u)}" x="${b.x-pad}" y="${b.y-pad}" width="${b.w+pad*2}" height="${b.h+pad*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fc${r.c})"/><path class="fo" d="${r.d}"/>`}}
- else if(!edit&&mode==="pic"){const vs=REG.filter(r=>v[r.c]);if(vs.length){if(!ARTS)ARTS=makeArt();h=`<clipPath id="fcAll">${vs.map(r=>`<path d="${r.d}"/>`).join("")}</clipPath><g clip-path="url(#fcAll)">${ARTS}</g>`+vs.map(r=>`<path class="fo" d="${r.d}" style="stroke-opacity:.35;stroke-width:.4"/>`).join("")}}
+ else if(!edit&&mode==="pic"){const vs=REG.filter(r=>v[r.c]);if(vs.length){{const k=artKey();if(k!==ARTK){ARTK=k;ARTS=""}}if(!ARTS)buildArt();else h=`<clipPath id="fcAll">${vs.map(r=>`<path d="${r.d}"/>`).join("")}</clipPath><g clip-path="url(#fcAll)">${ARTS}</g>`+vs.map(r=>`<path class="fo" d="${r.d}" style="stroke-opacity:.35;stroke-width:.4"/>`).join("")}}
  if(!edit&&ui.reg&&ui.tab==="region"){const r=RB[ui.reg];if(r)h+=`<path class="selo" d="${r.d}"/>`}
  L.innerHTML=h;
  const n=REG.filter(r=>v[r.c]).length,all=REG.length&&n===REG.length;
