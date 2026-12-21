@@ -239,6 +239,55 @@ img.fimg{width:100%;max-height:200px;object-fit:cover;border-radius:10px;display
 .fnote{padding:12px 16px 18px;font-size:13px;color:var(--mute)}
 .fx{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
 @media(max-width:420px){.tabs{gap:2px;padding:8px 6px}.tabs button{font-size:14px;padding:0 4px}}
+/* polish: 전체 다듬기 */
+html{-webkit-tap-highlight-color:transparent}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.screen.on{animation:scIn .22s ease-out}
+@keyframes scIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+button,.btn,.chip,.mchip{transition:background-color .15s,border-color .15s,color .15s,transform .1s}
+.btn:active,.chip:active,.mchip:active{transform:scale(.97)}
+/* header: 숫자 정렬, 가벼운 버튼 */
+.stat b{font-variant-numeric:tabular-nums}
+.prog{border:0;background:var(--line);height:4px}
+.cta{font-size:15px;font-weight:600}
+/* 지도 위 버튼: 작고 가볍게, 켜짐은 점으로 */
+.mchip{min-height:34px;font-size:13px;padding:0 12px;box-shadow:0 1px 2px rgba(0,0,0,.06);backdrop-filter:blur(6px);background:color-mix(in srgb,var(--paper) 88%,transparent)}
+.mchip[aria-pressed]{display:inline-flex;align-items:center;gap:6px}
+.mchip[aria-pressed]::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;opacity:.5}
+.mchip[aria-pressed=true],[data-theme=mini] .mchip[aria-pressed=true]{background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink);border-color:var(--chipb)}
+.mchip[aria-pressed=true]::before{background:var(--grn);border-color:var(--grn);opacity:1}
+.zm .mchip{min-width:36px;min-height:36px}
+/* 필터 칩: 휴대폰에서는 한 줄로 옆으로 밀기 */
+@media(max-width:860px){.filters .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.filters .row::-webkit-scrollbar{display:none}.filters .chip{flex:none}}
+.chip{min-height:34px;font-size:13.5px}
+.chip[aria-pressed=true]{font-weight:600}
+.tabs button{font-size:14.5px}
+/* 입력칸 */
+input[type=search],input[type=text],input[type=date],input[type=number],textarea,select,.costin input{border-width:1px;border-radius:10px;background:var(--paper);transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+::placeholder{color:color-mix(in srgb,var(--mute) 75%,transparent)}
+.lab{font-size:12.5px;letter-spacing:.01em}
+.grp{border-width:1px;border-radius:14px;padding:6px 16px 16px}
+.grp h3{letter-spacing:-.01em}
+.fbtn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-top:4px}
+.fbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.stars button{font-size:26px}.stars button:not(.on){color:var(--line)}
+/* 저장 바 */
+.pane .acts[style*=sticky]{border-top:1px solid var(--line);margin:0 -16px;padding:10px 16px!important;bottom:0}
+/* 현황 막대: 얇게 */
+.bar .tr{height:6px;border:0;background:var(--line)}
+.bar{font-size:14px}
+/* 계획 카드 */
+.mc{border-width:1px;border-radius:14px}
+.mc h3 small{font-size:12px}
+/* 앨범 카드 */
+.ac{transition:transform .15s,box-shadow .15s}.ac:active{transform:scale(.985)!important}
+/* 목록 */
+ul.ls li>button{border-bottom:1px solid var(--line)}
+.thumb{border-radius:10px}
+/* 아래 탭 바: 살짝 떠 있는 유리 느낌 */
+.bnav{background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.bnav button[aria-current=page] span{font-weight:600}
 /* themes: data-theme on <html>. 기본(없음)=파스텔 */
 :root[data-theme=mini]{
 --bg:light-dark(#f7f7f5,#121414);--paper:light-dark(#fff,#1a1c1c);--ink:light-dark(#1f2321,#e8eae8);--mute:light-dark(#858b88,#949b98);
@@ -257,7 +306,7 @@ img.fimg{width:100%;max-height:200px;object-fit:cover;border-radius:10px;display
 [data-theme=mini] #map .rg{stroke-width:.4}
 [data-theme=mini] .mchip,[data-theme=mini] .chip,[data-theme=mini] .btn,[data-theme=mini] .cta,[data-theme=mini] .tabs button,[data-theme=mini] .rchip,[data-theme=mini] .tag,[data-theme=mini] .pl button{border-radius:8px}
 [data-theme=mini] .mchip{box-shadow:0 1px 2px rgba(0,0,0,.05)}
-[data-theme=mini] .mchip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+
 [data-theme=mini] .bnav button[aria-current=page]{color:var(--ink)}
 [data-theme=mini] .bnav span{letter-spacing:-.01em}
 [data-theme=mini] .ac,[data-theme=mini] .ac:nth-child(even){box-shadow:none;border-radius:12px;background:var(--paper);color:var(--ink)}
@@ -763,7 +812,7 @@ function paneEdit(){
  <div class="tot" id="eSum"><span>합계</span><b>${won(sum)}</b></div>
  ${ta("eGift","gifts","기념품","산 것, 누구 줄 건지")}</div>
  <div class="grp e"><h3>사진</h3>
- ${assets?`<input type="file" id="eFile" accept="image/*" multiple aria-label="사진 추가"><div class="note" id="eUp"></div>`:`<div class="note">사진 올리기는 이 지도를 claude.ai에서 열었을 때 쓸 수 있어요.</div>`}
+ ${assets?`<label class="btn fbtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>사진 추가<input type="file" id="eFile" accept="image/*" multiple hidden></label><div class="note" id="eUp"></div>`:`<div class="note">사진 올리기는 이 지도를 claude.ai에서 열었을 때 쓸 수 있어요.</div>`}
  ${d.photos.length?`<div class="note" style="margin-top:6px">사진의 ★를 누르면 베스트 사진이 돼요. 앨범 표지로 쓰여요.</div>`:""}
  <div class="ph">${d.photos.map((p,i)=>{const best=(d.cover||d.photos[0]?.id)===p.id;return `<figure class="${best?"best":""}"><img alt="" src="${esc(photoUrl(p))}"><button data-rmph="${i}" aria-label="사진 빼기">×</button><button class="cvb" data-cover="${esc(p.id)}" aria-pressed="${best}" aria-label="베스트 사진으로">★</button></figure>`}).join("")}</div></div>
  <div class="grp e"><h3>어땠나요</h3>
