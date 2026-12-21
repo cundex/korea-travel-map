@@ -8,7 +8,7 @@
 <title>대한민국 여행지도</title>
 <meta name="claude:search" content="전국 229개 시군구를 다녀올 때마다 색칠해 나가는 대한민국 여행 정복 지도입니다. 여행을 다녀오면 간 곳, 본 것, 먹은 것, 소감과 사진을 기록하고, 추천 여행지와 당일치기·1박 2일·2박 3일 일정, 월별 계획도 볼 수 있습니다. 손으로 그린 듯한 파스텔 하늘색 바다와 연두빛 시군구 지도에 다녀온 지역이 초록으로 칠해지고, 도별 진행 막대와 폴라로이드 사진 앨범이 이어집니다. 색칠 지도, 여행 일기, 방문 기록장.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
 --bg:light-dark(#fbfaf4,#13221f);--paper:light-dark(#fffefa,#182b28);--ink:light-dark(#29433f,#e3eee9);--mute:light-dark(#6f8781,#9db3ad);
@@ -17,7 +17,7 @@
 --line:light-dark(#e5e6da,#2a3f3b);--card:light-dark(#f2f6ee,#1c322e);
 --v1:light-dark(#a7dbb5,#4f8f6c);--v2:light-dark(#72c093,#6fb38c);--vt:light-dark(#2f5d45,#e9f6ee);--dr:light-dark(#bfe0f0,#3f6f86);
 --day:#f2c46d;--n1:#76addb;--n2:#b493d6;--acc:light-dark(#4d9bc4,#7fbfe0);--accink:#fff;--grn:light-dark(#5fae84,#7cc79c);
---hand:"Gaegu","Gowun Dodum",cursive;--r:16px}
+--hand:"Gowun Batang","Noto Serif KR",serif;--r:16px}
 :root.night{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -191,6 +191,35 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
  #newLog{position:absolute;top:10px;right:max(4vw,16px);min-height:42px;padding:0 14px;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){.ac{transform:none!important}}
+
+/* calm: 덜 귀엽고 차분하게 */
+h1{font-size:clamp(28px,4vw,38px);letter-spacing:-.02em}
+section.sec h2{font-size:clamp(23px,3vw,29px);letter-spacing:-.01em;margin-bottom:6px}
+h2.t{font-size:25px;letter-spacing:-.01em}
+.stat b{font-size:30px;letter-spacing:-.02em}.stat b i{font-size:15px}
+.mc h3{font-size:19px}.ac b{font-size:18px}.grp h3{font-size:18px}.qa h4{font-size:17px}.tl b{font-size:15px}.tot b{font-size:20px}
+p.one{font-size:18px}.ac i{font-size:15px}
+.cta{border:0;border-radius:12px;box-shadow:0 1px 2px rgba(41,67,63,.18)}
+.cta:active{transform:none;box-shadow:none;filter:brightness(.95)}
+.btn{border-radius:12px}
+header{border-bottom:1px solid light-dark(#bcdbe5,#2f5c68)}
+.side{border-left:1px solid var(--line)}
+@media(max-width:860px){.side{border-top:1px solid var(--line)}}
+.bnav{border-top:1px solid var(--line);box-shadow:none}
+.bnav button{border-radius:12px}
+.bnav span{font-family:"Gowun Dodum",sans-serif;font-size:12px;font-weight:400;margin-top:2px}
+.bnav button[aria-current=page] span{font-weight:700}
+.bnav svg{width:23px;height:23px;stroke-width:1.6}
+.bnav button[aria-current=page] svg{stroke-width:1.9}
+#map text{font-family:"Gowun Dodum",sans-serif;font-weight:400}
+#map text.seat{font-family:"Gowun Batang",serif;letter-spacing:.4em}
+.ac,.ac:nth-child(even){transform:none;border-radius:10px;padding:0;overflow:hidden;box-shadow:0 1px 3px rgba(41,67,63,.12);border:1px solid var(--line)}
+.ac div.tx{padding:10px 12px 12px}
+img.best{transform:none;border:0;border-radius:10px;box-shadow:none}
+.gal img{border:0;border-radius:10px;box-shadow:none}
+.tl{border-left:1px solid light-dark(#bcdbe5,#2f5c68)}
+.mchip{border-width:1px}.chip{border-width:1px}
+@media(max-width:860px){h1{font-size:24px}.stat b{font-size:22px}.stat b i{font-size:13px}#newLog{min-height:40px;font-size:14px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d7ecf2">
