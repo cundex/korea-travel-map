@@ -309,7 +309,7 @@ let ui={tab:"places",sel:"jeonju",reg:null,log:null,showPl:true,dur:"all",th:"al
 let S={},LOGS={},MARK={};
 let draft=null;
 let db=null,assets=null;
-const STANDALONE=true;const FB=null;const URLS=new Map();
+const STANDALONE=true;const FB={"apiKey": "AIzaSyB_zkHu-CHYyrhPxyoiE3oZXjzsyi1eQ2o", "authDomain": "korea-travel-map-10539.firebaseapp.com", "projectId": "korea-travel-map-10539", "storageBucket": "korea-travel-map-10539.firebasestorage.app", "messagingSenderId": "1091368137274", "appId": "1:1091368137274:web:a4c8bbcb7b088f2e387b03"};const URLS=new Map();
 const LK="krTravelMap.v1",LK2="krTravelMap.v2";
 try{S=JSON.parse(localStorage.getItem(LK)||"{}")||{}}catch(e){}
 try{const o=JSON.parse(localStorage.getItem(LK2)||"{}");LOGS=o.logs||{};MARK=o.marks||{}}catch(e){}
