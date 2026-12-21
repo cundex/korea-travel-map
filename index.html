@@ -288,6 +288,26 @@ ul.ls li>button{border-bottom:1px solid var(--line)}
 /* 아래 탭 바: 살짝 떠 있는 유리 느낌 */
 .bnav{background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .bnav button[aria-current=page] span{font-weight:600}
+/* footprints */
+#map #trk{pointer-events:none}
+#map .tk{fill:none;stroke:var(--fp);stroke-linecap:round;stroke-linejoin:round}
+#map .tkp{fill:none;stroke:var(--acc);stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+#map .tke{fill:var(--paper);stroke:var(--fp)}
+#map .now{fill:var(--fp);stroke:var(--paper)}
+#map .nowp{fill:var(--fp);opacity:.25;animation:np 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes np{from{transform:scale(.6);opacity:.45}to{transform:scale(2.4);opacity:0}}
+:root{--fp:light-dark(#d0573f,#f08a73)}
+.recb{position:absolute;right:14px;bottom:14px;z-index:2;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--chipb);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.recb svg{width:20px;height:20px;fill:currentColor}
+.recb.on{background:var(--fp);color:#fff;border-color:transparent}
+.recb.on i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.recs{position:absolute;left:12px;right:12px;bottom:66px;z-index:2;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;display:grid;gap:2px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.recs b{font-size:15px;font-variant-numeric:tabular-nums}
+.recs small{color:var(--mute)}
+.trl{list-style:none;margin:8px 0 0;padding:0}
+.trl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.trl li span small{display:block;color:var(--mute);font-size:12px}
 /* themes: data-theme on <html>. 기본(없음)=파스텔 */
 :root[data-theme=mini]{
 --bg:light-dark(#f7f7f5,#121414);--paper:light-dark(#fff,#1a1c1c);--ink:light-dark(#1f2321,#e8eae8);--mute:light-dark(#858b88,#949b98);
@@ -351,10 +371,16 @@ ul.ls li>button{border-bottom:1px solid var(--line)}
 .sech2{margin:8px 0 10px;font-size:15px;color:var(--mute)}
 #book{position:fixed;inset:0;z-index:50;background:rgba(14,22,20,.86);display:flex;flex-direction:column;align-items:center;justify-content:center}
 #book .bx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;cursor:pointer;z-index:3}
-#book .pg-n{color:#fff;opacity:.75;font-size:13px;margin-top:12px;font-variant-numeric:tabular-nums}
-.bsc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;padding:0 calc(50vw - min(44vw,200px));gap:0;scrollbar-width:none;perspective:1400px}
-.bsc::-webkit-scrollbar{display:none}
-.pg{flex:none;width:min(88vw,400px);height:min(76vh,610px);scroll-snap-align:center;background:var(--paperp);color:#22302c;border-radius:4px 10px 10px 4px;position:relative;overflow:hidden;transform-origin:left center;box-shadow:0 12px 30px rgba(0,0,0,.35);
+#book .pg-n{color:#fff;opacity:.75;font-size:13px;font-variant-numeric:tabular-nums;min-width:4.5em;text-align:center}
+.stage{position:relative;width:min(88vw,400px);height:min(76vh,610px);perspective:1800px}
+.stage .pg{position:absolute;inset:0;transition:transform .9s cubic-bezier(.5,.1,.4,1),box-shadow .75s;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer}
+.stage .pg.gone{transform:rotateY(178deg);box-shadow:none;pointer-events:none}
+.stage .pg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.18));opacity:0;transition:opacity .75s;pointer-events:none}
+.stage .pg.gone::after{opacity:1}
+.bnavb{display:flex;align-items:center;gap:18px;margin-top:12px}
+.bnavb button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font-size:18px;cursor:pointer}
+.bnavb button:disabled{opacity:.25}
+.pg{background:var(--paperp);color:#22302c;border-radius:4px 10px 10px 4px;position:relative;overflow:hidden;transform-origin:left center;box-shadow:0 12px 30px rgba(0,0,0,.35);
  background-image:repeating-radial-gradient(circle at 110% -10%,transparent 0 9px,var(--pline) 9px 10px),repeating-radial-gradient(circle at -10% 110%,transparent 0 9px,var(--pline) 9px 10px);padding:22px 20px;display:flex;flex-direction:column;will-change:transform}
 .pg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:linear-gradient(90deg,rgba(0,0,0,.1),transparent)}
 .pg .hd{display:flex;justify-content:space-between;font:600 10px/1 var(--body);letter-spacing:.22em;color:#8a8f86;text-transform:uppercase}
@@ -403,6 +429,8 @@ ul.ls li>button{border-bottom:1px solid var(--line)}
 <main class="screen on" id="scMap" data-screen="map">
  <div id="mapwrap">
   <div class="mapbar"><button class="mchip" id="tPl" aria-pressed="true">추천 여행지 표시</button><button class="mchip" id="tFe" aria-pressed="true" hidden>축제</button><button class="mchip fill" id="tFill" hidden aria-pressed="false"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M2.5 11.5l3.5-3.5 3 3 2-2 2.5 2.5"/></svg><span id="tFillL">사진</span></button><span class="zm"><button class="mchip" id="zIn" aria-label="확대">+</button><button class="mchip" id="zOut" aria-label="축소">−</button><button class="mchip" id="zAll">전체</button></span><span class="hint" id="hint" hidden>지도에서 다녀온 시군구를 눌러 추가하세요</span></div>
+  <button class="recb" id="recB" hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 2.5c1.8 0 2.8 2.2 2.6 4.8-.2 2.4-1.3 4.2-3 4.2S5 9.7 5.2 7.2C5.4 4.6 6.5 2.5 8.2 2.5zM6.2 13.2l4.3-.4c.3 2.1-.5 3.6-2.1 3.8-1.6.1-2.2-1.3-2.2-3.4zM15.8 7.5c1.7 0 2.8 2 3 4.5.2 2.6-.8 4.2-2.6 4.2s-2.8-1.8-3-4.2c-.2-2.6.8-4.5 2.6-4.5zM13.6 18.2l4.3.4c0 2.1-.6 3.5-2.2 3.4-1.6-.2-2.4-1.7-2.1-3.8z"/></svg><i hidden></i><span id="recL">발자취 기록</span></button>
+  <div class="recs" id="recS" hidden></div>
   <svg id="map" viewBox="0 0 612 572" role="img" aria-label="대한민국 시군구 지도"><text x="306" y="286" text-anchor="middle" style="fill:var(--ink);stroke:none">지도 불러오는 중…</text></svg>
  </div>
  <div class="side">
@@ -449,6 +477,12 @@ ul.ls li>button{border-bottom:1px solid var(--line)}
  <h2 style="margin-top:22px;font-size:19px">밤 모드</h2>
  <p>밤에는 어두운 화면으로 바꿀 수 있어요. 두 테마 모두에서 쓸 수 있어요.</p>
  <div class="acts"><button class="btn" id="tNight" aria-pressed="false">밤 모드</button></div>
+</section>
+<section class="sec band" id="trkSec" hidden>
+ <h2>발자취</h2>
+ <p>지도 화면의 "발자취 기록"을 누르면 그때부터 지나간 길이 지도에 점선으로 남아요. 사진에 촬영 위치가 들어 있으면 사진을 찍은 순서대로 이은 길(파란 선)도 함께 보여요.</p>
+ <div class="acts"><button class="btn" id="tTrk" aria-pressed="true">지도에 발자취 보이기</button></div>
+ <ul class="trl" id="trkList"></ul>
 </section>
 <section class="sec band" id="cloud" hidden>
  <h2>구글 계정에 저장</h2>
@@ -572,7 +606,7 @@ function buildMap(){
  `<g id="fillL"></g>`+
  `<g>${PV.map(d=>`<path class="pvl" d="${d}"/>`).join("")}</g>`+
  (()=>{const[x,y]=P(37.241,131.865);return `<circle cx="${x}" cy="${y}" r="2" fill="var(--land)"/><text x="${x-4}" y="${y+14}" text-anchor="end" style="font-size:10px">독도</text>`})()+
- '<g id="ov"></g>'}
+ '<g id="trk"></g><g id="ov"></g>'}
 // ---------- fill modes
 // 완성 그림: 내 사진들의 색(밝기·색감)과 사진 목록으로 사람마다 다른 그림을 그려요
 const hex=c=>"#"+c.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,"0")).join("");
@@ -669,9 +703,9 @@ async function loadFest(){
   FEST=(j.items||[]).filter(f=>f&&f.id&&f.t&&f.s).map(f=>({...f,e:f.e||f.s}));FUP=j.updated||null;FBY=Object.fromEntries(FEST.map(f=>[f.id,f]));
   $("tbFest").hidden=false;$("tFe").hidden=!FEST.length;renderPane();drawOverlay()}catch(e){}}
 let VB={x:0,y:0,w:612,h:572};
-function setVB(v){const w=Math.min(612,Math.max(110,v.w)),h=w*572/612;VB={w,h,x:Math.min(612-w,Math.max(0,v.x+(v.w-w)/2*0)),y:Math.min(572-h,Math.max(0,v.y))};
- svg.setAttribute("viewBox",`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);svg.classList.toggle("zoomed",VB.w<611);drawOverlay()}
-function zoomAt(f,cx,cy){const w=Math.min(612,Math.max(110,VB.w/f)),h=w*572/612;if(cx==null){cx=VB.x+VB.w/2;cy=VB.y+VB.h/2}
+function setVB(v){const w=Math.min(612,Math.max(30,v.w)),h=w*572/612;VB={w,h,x:Math.min(612-w,Math.max(0,v.x+(v.w-w)/2*0)),y:Math.min(572-h,Math.max(0,v.y))};
+ svg.setAttribute("viewBox",`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);svg.classList.toggle("zoomed",VB.w<611);drawOverlay();drawTracks()}
+function zoomAt(f,cx,cy){const w=Math.min(612,Math.max(30,VB.w/f)),h=w*572/612;if(cx==null){cx=VB.x+VB.w/2;cy=VB.y+VB.h/2}
  const rx=(cx-VB.x)/VB.w,ry=(cy-VB.y)/VB.h;setVB({x:cx-rx*w,y:cy-ry*h,w,h})}
 function drawOverlay(){
  const ov=$("ov");if(!ov)return;
@@ -744,7 +778,7 @@ function paneRegion(){
  if(!r)return `<div class="empty">지도에서 시군구를 눌러보세요.<br>다녀온 곳은 초록색으로 칠해져요.</div>`;
  const v=visits()[r.c]||0;const ls=logs().filter(l=>(l.regions||[]).includes(r.c));const ps=pl.filter(p=>p.rc===r.c);
  return `<div class="pad"><h2 class="t">${esc(r.s)}</h2><div class="meta"><span>${esc(r.p)}</span><span class="badge" style="color:${v?"var(--grn)":"var(--mute)"}">${v?(ls.length?`${ls.length}번 다녀옴`:"다녀옴"):"아직 안 가봄"}</span></div>
- <div class="acts"><button class="btn pri" id="bLogReg">이곳 여행 기록하기</button>${ls.length?"":`<button class="btn" id="bMark">${MARK[r.c]?"색칠 지우기":"기록 없이 색칠만"}</button>`}</div>
+ <div class="acts"><button class="btn pri" id="bLogReg">이곳 여행 기록하기</button>${!ls.length&&MARK[r.c]?`<button class="btn" id="bMark">예전에 칠한 색 지우기</button>`:""}</div>
  ${ps.length?`<span class="lab">이 지역 추천 여행지</span><div class="pl">${ps.map(p=>`<button class="chip" data-id="${p.id}"><span class="dot" style="background:${DUR[p.d][1]}"></span>${esc(p.n)}</button>`).join("")}</div>`:""}
  ${(()=>{const fs=FEST.filter(f=>f.rc===r.c&&f.e>=t8());return fs.length?`<span class="lab">이 지역 축제</span><div class="pl">${fs.map(f=>`<button class="chip" data-fid="${esc(f.id)}"><span class="fdot" style="width:9px;height:9px"></span>${esc(f.t)} <span class="note">${esc(fDates(f))}</span></button>`).join("")}</div>`:""})()}
  ${ls.length?`<span class="lab">이곳의 여행 기록</span>`:""}</div>${ls.length?`<ul class="ls">${ls.map(logRow).join("")}</ul>`:""}`}
@@ -834,13 +868,13 @@ function renderBelow(){
   const b=t=>`<button data-id="${t.id}"><span class="dot" style="background:${DUR[t.d][1]}"></span>${esc(t.n)}</button>`;
   const body=ps.length?`<div class="pl">${ps.map(b).join("")}</div>`:`<div class="sug">이달의 추천</div><div class="pl">${pl.filter(p=>p.m.includes(m)&&!v[p.rc]).sort((a,c)=>(!!st(c.id).want-!!st(a.id).want)||a.m.length-c.m.length).slice(0,3).map(b).join("")}</div>`;
   return `<div class="mc${ps.length?" has":""}"><h3>${m}월<small>${["한겨울","겨울 끝","봄 시작","꽃 피는 봄","초록 봄","초여름","한여름","늦여름","초가을","단풍","늦가을","겨울 시작"][i]}</small></h3>${body}</div>`}).join("")}
-function renderMap(){paintRegions();drawOverlay()}
+function renderMap(){paintRegions();drawOverlay();drawTracks()}
 const SCREENS=["map","log","stat","plan","set"];
 function showScreen(s,push){if(!SCREENS.includes(s))s="map";
  document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("on",el.dataset.screen===s));
  document.querySelectorAll(".bnav button").forEach(b=>b.dataset.go===s?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
  if(push&&location.hash!=="#go-"+s)history.pushState(null,"","#go-"+s);
- if(s==="map")drawOverlay();
+ if(s==="map"){drawOverlay();drawTracks()}
  window.scrollTo(0,0)}
 addEventListener("popstate",()=>showScreen(location.hash.replace(/^#(go-)?/,"")));
 if(location.hash.startsWith("#go-"))showScreen(location.hash.replace(/^#(go-)?/,""));
@@ -875,20 +909,75 @@ function bookPages(){const ls=logs().slice().reverse(),v=visits(),rc=Object.keys
    <div class="stp">${st}</div><div class="no">${i+2} / ${total}</div></section>`});
  h+=`<section class="pg end"><div class="hd" style="position:absolute;top:22px;left:20px;right:20px"><span>Visa</span><span>입국 기록</span></div><p>다음 도장을 기다리는 중이에요.</p><button class="btn pri" id="bkNew">+ 새 여행 기록</button><div class="no">${total} / ${total}</div></section>`;
  return h}
-function bookTurn(){const sc=document.querySelector("#book .bsc");if(!sc)return;const W=sc.clientWidth,c=sc.scrollLeft+W/2;let cur=0,best=1e9;
- sc.querySelectorAll(".pg").forEach((p,i)=>{const m=p.offsetLeft+p.offsetWidth/2,d=(m-c)/p.offsetWidth;if(Math.abs(d)<best){best=Math.abs(d);cur=i}const k=Math.max(-1,Math.min(1,d));
-  p.style.transformOrigin=k<0?"right center":"left center";p.style.transform=`rotateY(${(-k*55).toFixed(1)}deg) scale(${(1-Math.abs(k)*.1).toFixed(3)})`;p.style.opacity=(1-Math.abs(k)*.45).toFixed(2)});
- const n=$("bookN");if(n)n.textContent=`${cur+1} / ${sc.children.length}`}
-function openBook(){const b=$("book"),cv=$("ppOpen");b.innerHTML=`<button class="bx" id="bkClose" aria-label="닫기">×</button><div class="bsc" style="opacity:0">${bookPages()}</div><div class="pg-n" id="bookN"></div>`;b.hidden=false;
- const sc=b.querySelector(".bsc");sc.addEventListener("scroll",()=>requestAnimationFrame(bookTurn),{passive:true});bookTurn();
+let BP=0;
+function bookGo(n){const st=document.querySelector("#book .stage");if(!st)return;const pg=[...st.children],N=pg.length;BP=Math.max(0,Math.min(N-1,n));
+ const prev=+(st.dataset.bp||0);st.dataset.bp=BP;
+ pg.forEach((p,i)=>{p.classList.toggle("gone",i<BP);const turning=(i>=prev&&i<BP)||(i>=BP&&i<prev);p.style.zIndex=turning?N*3:i<BP?i:N*2-i;
+  if(turning){clearTimeout(p._zt);p._zt=setTimeout(()=>{p.style.zIndex=p.classList.contains("gone")?i:N*2-i},(parseFloat(getComputedStyle(p).transitionDuration)||.9)*1000)}});
+ $("bookN").textContent=`${BP+1} / ${N}`;$("bkPrev").disabled=BP===0;$("bkNext").disabled=BP===N-1}
+function openBook(){const b=$("book"),cv=$("ppOpen");b.innerHTML=`<button class="bx" id="bkClose" aria-label="닫기">×</button><div class="stage" style="opacity:0">${bookPages()}</div><div class="bnavb"><button id="bkPrev" aria-label="앞 장">‹</button><span class="pg-n" id="bookN"></span><button id="bkNext" aria-label="다음 장">›</button></div>`;b.hidden=false;
+ const st=b.querySelector(".stage");bookGo(0);let sx=null;st.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});st.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>45){bookGo(BP+(dx<0?1:-1));e.preventDefault()}});
  history.pushState({book:1},"",location.hash||"#go-log");
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(!cv||reduce){sc.style.opacity=1;return}
- const r=cv.getBoundingClientRect(),pg=sc.querySelector(".pg"),pr=pg.getBoundingClientRect();
+ if(!cv||reduce){st.style.opacity=1;return}
+ const r=cv.getBoundingClientRect(),pr=st.getBoundingClientRect();
  const cl=cv.cloneNode(true);cl.removeAttribute("id");cl.classList.add("bopen");cl.style.cssText=`width:${pr.width}px;height:${pr.height}px;left:${pr.left}px;top:${pr.top}px;transform:translate(${r.left-pr.left}px,${r.top-pr.top}px) scale(${r.width/pr.width},${r.height/pr.height})`;document.body.appendChild(cl);
- requestAnimationFrame(()=>requestAnimationFrame(()=>{cl.style.transform="none";setTimeout(()=>{sc.style.transition="opacity .2s";sc.style.opacity=1;cl.style.transform="perspective(1600px) rotateY(-165deg)";cl.style.opacity=0;setTimeout(()=>cl.remove(),750)},420)}))}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{cl.style.transform="none";setTimeout(()=>{st.style.transition="opacity .2s";st.style.opacity=1;cl.style.transform="perspective(1800px) rotateY(-170deg)";cl.style.opacity=0;setTimeout(()=>cl.remove(),750)},420)}))}
 function closeBook(){const b=$("book");if(b.hidden)return;b.hidden=true;b.innerHTML="";document.querySelectorAll(".bopen").forEach(x=>x.remove())}
 addEventListener("popstate",()=>closeBook());
+
+// ---------- footprints (GPS)
+const TK="krTravelMap.tracks",RK="krTravelMap.rec";
+let TRK={};try{TRK=JSON.parse(localStorage.getItem(TK)||"{}")||{}}catch(e){}
+let SHOWTRK=true;try{SHOWTRK=localStorage.getItem("krTravelMap.showTrk")!=="0"}catch(e){}
+let REC=null,watchId=null,wake=null,recTimer=null,NOW=null;
+const saveTrk=()=>{try{localStorage.setItem(TK,JSON.stringify(TRK))}catch(e){}};
+const saveRec=()=>{try{REC?localStorage.setItem(RK,JSON.stringify(REC)):localStorage.removeItem(RK)}catch(e){}};
+function hav(a,b,c,d){const R=6371e3,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function trkLen(p){let s=0;for(let i=3;i<p.length;i+=3)s+=hav(p[i-3],p[i-2],p[i],p[i+1]);return s}
+const fmtKm=m=>m<1000?Math.round(m)+"m":(m/1000).toFixed(m<10000?1:0)+"km";
+const fmtDur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:`${m}분`};
+async function keepAwake(){try{if("wakeLock"in navigator&&document.visibilityState==="visible"&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
+function onPos(pos){const c=pos.coords,la=+c.latitude.toFixed(5),lo=+c.longitude.toFixed(5),ts=Math.round(pos.timestamp/1000);NOW=[la,lo];
+ if(REC&&!REC.cent){REC.cent=1;const[x,y]=P(la,lo),w=34;setVB({x:x-w/2,y:y-w*572/612/2,w,h:w*572/612})}
+ if(!REC)return;if(c.accuracy>80){drawTracks();return}const p=REC.p,n=p.length;
+ if(n>=3){const d=hav(p[n-3],p[n-2],la,lo);if(d<12){drawTracks();return}}
+ p.push(la,lo,ts);if(REC.gap){REC.gaps=(REC.gaps||0)+1;REC.gap=false}saveRec();drawTracks();recStatus()}
+function startWatch(){if(watchId!=null||!navigator.geolocation)return;watchId=navigator.geolocation.watchPosition(onPos,e=>{if(e.code===1){stopRec(true);alertRec("위치 권한이 꺼져 있어요. 휴대폰 설정에서 이 앱(브라우저)의 위치 권한을 허용해 주세요.")}},{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}
+function alertRec(m){const s=$("recS");s.hidden=false;s.innerHTML=`<span>${esc(m)}</span>`;setTimeout(()=>{if(!REC)s.hidden=true},6000)}
+function recStatus(){const s=$("recS"),b=$("recB");b.classList.toggle("on",!!REC);b.setAttribute("aria-pressed",!!REC);b.querySelector("i").hidden=!REC;$("recL").textContent=REC?"기록 멈추기":"발자취 기록";
+ if(!REC){if(!s.dataset.keep)s.hidden=true;return}const sec=Math.round(Date.now()/1000-REC.s);
+ s.hidden=false;s.innerHTML=`<b>발자취 기록 중 · ${fmtKm(trkLen(REC.p))} · ${fmtDur(sec)}</b><small>${wake?"화면이 꺼지지 않게 해 두었어요. ":""}화면이 꺼지거나 다른 앱을 쓰는 동안은 위치를 받을 수 없어요.${REC.gaps?` 끊긴 구간 ${REC.gaps}곳은 직선으로 이었어요.`:""}</small>`}
+function startRec(){REC={id:"t"+uid(),s:Math.round(Date.now()/1000),p:[]};saveRec();startWatch();keepAwake();clearInterval(recTimer);recTimer=setInterval(recStatus,15000);recStatus()}
+function stopRec(silent){if(!REC)return;clearInterval(recTimer);if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}try{wake&&wake.release()}catch(e){}wake=null;
+ const r=REC;REC=null;saveRec();NOW=null;
+ if(r.p.length>=6){const rec={s:r.s,e:Math.round(Date.now()/1000),p:r.p,km:+(trkLen(r.p)/1000).toFixed(2),at:Date.now()};TRK[r.id]=rec;saveTrk();dbSet("tracks",r.id,rec)}
+ else if(!silent)alertRec("움직인 거리가 짧아서 저장하지 않았어요.");
+ recStatus();drawTracks();renderTrkList()}
+document.addEventListener("visibilitychange",()=>{if(!REC)return;if(document.visibilityState==="hidden")REC.gap=true;else{keepAwake();recStatus()}});
+function photoRoutes(){const out=[];for(const l of Object.values(LOGS)){const g=(l.photos||[]).filter(p=>p.lat!=null&&p.lon!=null).sort((a,b)=>(a.t||0)-(b.t||0));if(g.length)out.push(g)}return out}
+function drawTracks(){const g=$("trk");if(!g)return;if(!SHOWTRK&&!REC){g.innerHTML="";return}
+ const W=svg.clientWidth||600,u=VB.w/W;let h="";
+ const line=(pts,cls,sw,dash)=>pts.length>1?`<polyline class="${cls}" points="${pts.map(q=>q.map(x=>x.toFixed(2)).join(",")).join(" ")}" style="stroke-width:${sw*u}px;stroke-dasharray:${dash.map(x=>x*u+"px").join(" ")}"/>`:"";
+ const toPts=p=>{const o=[];for(let i=0;i<p.length;i+=3)o.push(P(p[i],p[i+1]));return o};
+ if(SHOWTRK){for(const r of photoRoutes()){const pts=r.map(x=>P(x.lat,x.lon));h+=line(pts,"tkp",1.6,[1,4]);for(const q of pts)h+=`<circle cx="${q[0]}" cy="${q[1]}" r="${2.2*u}" fill="var(--acc)"/>`}
+  for(const tr of Object.values(TRK)){const pts=toPts(tr.p||[]);h+=line(pts,"tk",2.6,[.1,5]);if(pts.length){const a=pts[0],b=pts[pts.length-1];h+=`<circle class="tke" cx="${a[0]}" cy="${a[1]}" r="${3*u}" style="stroke-width:${1.4*u}px"/><circle class="tke" cx="${b[0]}" cy="${b[1]}" r="${3*u}" style="stroke-width:${1.4*u}px;fill:var(--fp)"/>`}}}
+ if(REC){const pts=toPts(REC.p);if(NOW)pts.push(P(NOW[0],NOW[1]));h+=line(pts,"tk",2.8,[.1,5])}
+ if(NOW){const q=P(NOW[0],NOW[1]);h+=`<circle class="nowp" cx="${q[0]}" cy="${q[1]}" r="${8*u}"/><circle class="now" cx="${q[0]}" cy="${q[1]}" r="${4.5*u}" style="stroke-width:${2*u}px"/>`}
+ g.innerHTML=h}
+function renderTrkList(){const ul=$("trkList");if(!ul)return;const ls=Object.entries(TRK).sort((a,b)=>b[1].s-a[1].s);
+ $("tTrk").setAttribute("aria-pressed",SHOWTRK);$("tTrk").textContent=SHOWTRK?"지도에 발자취 숨기기":"지도에 발자취 보이기";
+ ul.innerHTML=ls.length?ls.map(([id,r])=>{const d=new Date(r.s*1000);return `<li><span>${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} 출발<small>${fmtKm((r.km||0)*1000)} · ${fmtDur((r.e||r.s)-r.s)}</small></span><button class="btn sm warn" data-rmtrk="${esc(id)}">지우기</button></li>`}).join(""):`<li><span class="note">아직 저장된 발자취가 없어요.</span></li>`}
+// EXIF: 촬영 위치·시간 읽기 (JPEG)
+async function readExif(file){try{const buf=await file.slice(0,262144).arrayBuffer(),v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return null;let o=2;
+ while(o<v.byteLength-4){const m=v.getUint16(o),len=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){return tiff(v,o+10)}o+=2+len}}catch(e){}return null}
+function tiff(v,b){const le=v.getUint16(b)===0x4949,u16=x=>v.getUint16(x,le),u32=x=>v.getUint32(x,le);
+ const ifd=off=>{const n=u16(b+off),r={};for(let i=0;i<n;i++){const e=b+off+2+i*12;r[u16(e)]={t:u16(e+2),c:u32(e+4),v:e+8}}return r};
+ const rat=(e,k)=>{const p=b+u32(e.v)+k*8;return u32(p)/u32(p+4)};const str=e=>{let s="",p=e.c>4?b+u32(e.v):e.v;for(let i=0;i<e.c-1;i++)s+=String.fromCharCode(v.getUint8(p+i));return s};
+ const z=ifd(u32(b+4));const out={};
+ if(z[0x8769]){const ex=ifd(u32(z[0x8769].v));if(ex[0x9003]){const m=str(ex[0x9003]).match(/(\d+):(\d+):(\d+) (\d+):(\d+):(\d+)/);if(m)out.t=Math.round(new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime()/1000)}}
+ if(z[0x8825]){const g=ifd(u32(z[0x8825].v));if(g[2]&&g[4]){const dms=e=>rat(e,0)+rat(e,1)/60+rat(e,2)/3600;let la=dms(g[2]),lo=dms(g[4]);if(g[1]&&String.fromCharCode(v.getUint8(g[1].v))==="S")la=-la;if(g[3]&&String.fromCharCode(v.getUint8(g[3].v))==="W")lo=-lo;if(la>32&&la<39.5&&lo>124&&lo<132){out.lat=+la.toFixed(5);out.lon=+lo.toFixed(5)}}}
+ return out.lat!=null||out.t?out:null}
 const toPane=()=>{showScreen("map",true);if(innerWidth<=860)$("pane").scrollIntoView({block:"start"})};
 function renderAll(){renderPane();renderMap();renderBelow()}
 // ---------- editor
@@ -901,7 +990,7 @@ async function shrink(file){
 async function uploadFiles(files){
  const arr=[...files];let i=0;const up=$("eUp");
  for(const f of arr){i++;if(up)up.textContent=`사진 올리는 중 ${i} / ${arr.length}`;
-  try{const b=await shrink(f);const r=await assets.upload(b);draft.photos.push({id:r.id})}catch(e){if($("eUp"))$("eUp").textContent="사진을 올리지 못했어요: "+(e&&e.message||"")}}
+  try{const ex=await readExif(f);const b=await shrink(f);const r=await assets.upload(b);draft.photos.push(ex?{id:r.id,...ex}:{id:r.id})}catch(e){if($("eUp"))$("eUp").textContent="사진을 올리지 못했어요: "+(e&&e.message||"")}}
  refreshRegs();if($("eUp")&&!$("eUp").textContent.startsWith("사진을 올리지"))$("eUp").textContent=`${arr.length}장 추가됨`}
 function saveDraft(){
  const d=draft;const id=d.id||uid();
@@ -945,13 +1034,19 @@ document.addEventListener("click",async e=>{
  const c=t.closest(".chip[data-k]");if(c){ui[c.dataset.k]=c.dataset.v;renderPane();drawOverlay();return}
  if(t.closest("#ppOpen")){openBook();return}
  if(t.closest("#bkClose")){history.back();return}
+ if(t.closest("#bkPrev")){bookGo(BP-1);return}
+ if(t.closest("#bkNext")){bookGo(BP+1);return}
+ {const pg=t.closest("#book .stage .pg");if(pg&&!t.closest("button")){const r=pg.getBoundingClientRect();bookGo(e.clientX-r.left<r.width*.3?BP-1:BP+1);return}}
  if(t.closest("#bkNew")){closeBook();$("newLog").click();return}
+ if(t.closest("#recB")){REC?stopRec():startRec();return}
+ if(t.id==="tTrk"){SHOWTRK=!SHOWTRK;try{localStorage.setItem("krTravelMap.showTrk",SHOWTRK?"1":"0")}catch(x){}renderTrkList();drawTracks();return}
+ {const rt=t.closest("[data-rmtrk]");if(rt){const id=rt.dataset.rmtrk;if(rt.dataset.ask){delete TRK[id];saveTrk();dbSet("tracks",id,null);renderTrkList();drawTracks()}else{rt.dataset.ask=1;rt.textContent="정말 지울까요?"}return}}
  const lg=t.closest("[data-log]");if(lg){ui.tab="logs";ui.log=lg.dataset.log;ui.delAsk=false;renderPane();renderMap();if(lg.closest("#album"))toPane();else if(lg.closest("#book")){closeBook();toPane()}return}
  const m=t.closest("[data-id]");if(m){ui.sel=m.dataset.id;ui.tab="places";renderPane();drawOverlay();paintRegions();if(m.closest("#months"))toPane();else if(innerWidth<=860&&m.closest("#plist"))$("pane").scrollIntoView({block:"start"});else $("pane").scrollTop=0;return}
  if(t.id==="bWant"){updPlace(ui.sel,{want:!st(ui.sel).want});renderPane();drawOverlay();renderBelow();return}
  if(t.id==="bLogHere"){const p=byId[ui.sel];openEditor({title:p.n,regions:[p.rc]});return}
  if(t.id==="bLogReg"){openEditor({regions:[ui.reg]});return}
- if(t.id==="bMark"){const c2=ui.reg;if(MARK[c2]){delete MARK[c2];dbSet("marks",c2,null)}else{MARK[c2]=true;dbSet("marks",c2,{v:true,at:Date.now()})}renderAll();return}
+ if(t.id==="bMark"){const c2=ui.reg;if(MARK[c2]){delete MARK[c2];dbSet("marks",c2,null)}renderAll();return}
  if(t.id==="bBack"){ui.log=null;renderPane();return}
  if(t.id==="bEdit"){const l=LOGS[ui.log];openEditor({id:ui.log,...l,regions:l.regions||[],photos:l.photos||[]});return}
  if(t.id==="bDel"){if(!ui.delAsk){ui.delAsk=true;renderPane();return}const id=ui.log,l=LOGS[id];delete LOGS[id];dbSet("logs",id,null);if(assets)for(const p of l.photos||[])assets.delete(p.id).catch(()=>{});ui.log=null;ui.delAsk=false;renderAll();return}
@@ -961,6 +1056,7 @@ function syncNight(){const n=document.documentElement.classList.contains("night"
 function syncLook(){const cur=document.documentElement.getAttribute("data-theme")||"pastel";document.querySelectorAll("#thm button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.look===cur));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.querySelector("header")).backgroundColor}
 $("thm").addEventListener("click",e=>{const b=e.target.closest("button[data-look]");if(!b)return;const k=setLook(b.dataset.look);try{localStorage.setItem("krTravelMap.look",k)}catch(x){}syncLook()});
 $("tNight").addEventListener("click",()=>{const n=document.documentElement.classList.toggle("night");$("csm").content=n?"dark":"only light";try{localStorage.setItem("krTravelMap.theme",n?"night":"day")}catch(e){}syncNight();syncLook()});syncNight();syncLook();
+if(STANDALONE&&navigator.geolocation){$("recB").hidden=false;$("trkSec").hidden=false;renderTrkList();try{const r=JSON.parse(localStorage.getItem(RK)||"null");if(r&&r.p){REC=r;REC.gap=true;startWatch();keepAwake();recTimer=setInterval(recStatus,15000);recStatus()}}catch(e){}}
 {const pts=new Map();let start=null,drag=false;
  const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect();return[VB.x+(cx-r.left)/r.width*VB.w,VB.y+(cy-r.top)/r.height*VB.h]};
  svg.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag=false;
@@ -1078,6 +1174,7 @@ if(STANDALONE&&FB){(()=>{
   for(const id in S){const s=S[id];if(!hp.has(id)&&byId[id]&&(s.want||s.visited||s.month||s.note)){n++;await F.setDoc(dref("places",id),{want:!!s.want,visited:!!s.visited,month:s.month||"",note:s.note||"",at:Date.now()})}}
   for(const id in LOGS)if(!hl.has(id)){n++;await F.setDoc(dref("logs",id),LOGS[id])}
   for(const c in MARK)if(MARK[c]&&!hm.has(c)){n++;await F.setDoc(dref("marks",c),{v:true,at:Date.now()})}
+  try{const tS=await F.getDocsFromServer(col("tracks"));const ht=has(tS);for(const id in TRK)if(!ht.has(id))await F.setDoc(dref("tracks",id),TRK[id])}catch(e){}
   return n}
  function subscribe(){
   const sub=(c,apply)=>unsubs.push(F.onSnapshot(col(c),{includeMetadataChanges:true},snap=>{
@@ -1088,6 +1185,7 @@ if(STANDALONE&&FB){(()=>{
   sub("places",rm=>{for(const id in rm)if(byId[id]&&!pend.has("places/"+id))S[id]={...S[id],...rm[id]}});
   sub("logs",rm=>{for(const id in LOGS)if(!rm[id]&&!pend.has("logs/"+id))delete LOGS[id];for(const id in rm)if(!pend.has("logs/"+id))LOGS[id]=rm[id]});
   sub("marks",rm=>{for(const c in MARK)if(!rm[c]&&!pend.has("marks/"+c))delete MARK[c];for(const c in rm)if(!pend.has("marks/"+c))MARK[c]=!!rm[c].v});
+  unsubs.push(F.onSnapshot(col("tracks"),snap=>{const rm={};snap.docs.forEach(x=>{rm[x.id]=x.data()});for(const id in TRK)if(!rm[id]&&!pend.has("tracks/"+id))delete TRK[id];for(const id in rm)if(!pend.has("tracks/"+id))TRK[id]=rm[id];saveTrk();renderTrkList();drawTracks()},()=>{}));
   unsubs.push(F.onSnapshot(F.collection(fs,"users",user.uid,"photos"),s=>{remotePh=new Set(s.docs.map(x=>x.id));reconcile()},()=>{}));
  }
  async function start(u){user=u;showUser();setSync("구글 계정에 연결 중…");
