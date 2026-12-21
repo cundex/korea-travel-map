@@ -284,10 +284,6 @@ img.fimg{width:100%;max-height:200px;object-fit:cover;border-radius:10px;display
 .mchip.fill{display:inline-flex;align-items:center;gap:6px}
 .mchip.fill i{font-style:normal;font-size:12px;color:var(--mute)}
 .mchip.fill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
-.fmenu{position:absolute;left:12px;top:58px;z-index:3;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px;display:grid;gap:2px;min-width:220px}
-.fmenu button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--ink);display:grid;gap:1px}
-.fmenu button[aria-pressed=true]{background:var(--card);font-weight:700}
-.fmenu small{color:var(--mute);font-size:12px;font-weight:400}
 .done{position:fixed;inset:0;z-index:40;background:rgba(10,20,18,.72);display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center}
 .done div{max-width:420px}.done h2{font-size:28px;margin:0 0 8px;font-family:var(--hand)}.done p{margin:0 0 18px;opacity:.9}
 </style>
@@ -314,7 +310,7 @@ img.fimg{width:100%;max-height:200px;object-fit:cover;border-radius:10px;display
 </header>
 <main class="screen on" id="scMap" data-screen="map">
  <div id="mapwrap">
-  <div class="mapbar"><button class="mchip" id="tPl" aria-pressed="true">추천 여행지 표시</button><button class="mchip" id="tFe" aria-pressed="true" hidden>축제</button><button class="mchip fill" id="tFill" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M2.5 11.5l3.5-3.5 3 3 2-2 2.5 2.5"/></svg><span id="tFillL">사진</span><i id="tFillP"></i></button><span class="zm"><button class="mchip" id="zIn" aria-label="확대">+</button><button class="mchip" id="zOut" aria-label="축소">−</button><button class="mchip" id="zAll">전체</button></span><div class="fmenu" id="fmenu" hidden><button data-fill="color">색으로 칠하기<small>다녀온 곳을 초록색으로</small></button><button data-fill="photo">내 사진으로 채우기<small>그 지역 여행의 대표 사진이 들어가요</small></button><button data-fill="pic">숨은 그림 맞추기<small>다녀온 곳마다 큰 그림 한 조각이 드러나요</small></button></div><span class="hint" id="hint" hidden>지도에서 다녀온 시군구를 눌러 추가하세요</span></div>
+  <div class="mapbar"><button class="mchip" id="tPl" aria-pressed="true">추천 여행지 표시</button><button class="mchip" id="tFe" aria-pressed="true" hidden>축제</button><button class="mchip fill" id="tFill" hidden aria-pressed="false"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M2.5 11.5l3.5-3.5 3 3 2-2 2.5 2.5"/></svg><span id="tFillL">사진</span></button><span class="zm"><button class="mchip" id="zIn" aria-label="확대">+</button><button class="mchip" id="zOut" aria-label="축소">−</button><button class="mchip" id="zAll">전체</button></span><span class="hint" id="hint" hidden>지도에서 다녀온 시군구를 눌러 추가하세요</span></div>
   <svg id="map" viewBox="0 0 612 572" role="img" aria-label="대한민국 시군구 지도"><text x="306" y="286" text-anchor="middle" style="fill:var(--ink);stroke:none">지도 불러오는 중…</text></svg>
  </div>
  <div class="side">
@@ -508,20 +504,20 @@ function makeArt(){
  // little boat
  o+=`<path d="M300 500h16l-3 4h-10z" fill="#5b4636"/><path d="M308 499v-10l6 9z" fill="#fff"/>`;
  return o}
-let FILL="photo";try{FILL=localStorage.getItem("krTravelMap.fill")||"photo"}catch(e){}
-const FILLN={color:"색",photo:"사진",pic:"숨은 그림"};
+let FILL="photo";try{if(localStorage.getItem("krTravelMap.fill")==="pic")FILL="pic"}catch(e){}
 let ARTS="";const BB={};
 function rbox(r){if(BB[r.c])return BB[r.c];const n=r.d.match(/-?\d+(?:\.\d+)?/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i+1<n.length;i+=2){const x=n[i],y=n[i+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return BB[r.c]={x:x0,y:y0,w:x1-x0,h:y1-y0}}
 function regionPhotos(){const m={};for(const l of logs()){const ps=l.photos||[];if(!ps.length)continue;const c=coverOf(l),u=photoUrl(c);if(!u)continue;for(const rc of l.regions||[])if(!m[rc])m[rc]=u}return m}
-function paintFill(v){const L=$("fillL");if(!L)return;const edit=ui.mode==="edit";svg.classList.toggle("pic",FILL==="pic"&&!edit);let h="";
- if(!edit&&FILL==="photo"){const m=regionPhotos();for(const r of REG){const u=m[r.c];if(!u||!v[r.c])continue;const b=rbox(r),pad=1;h+=`<clipPath id="fc${r.c}"><path d="${r.d}"/></clipPath><image href="${esc(u)}" x="${b.x-pad}" y="${b.y-pad}" width="${b.w+pad*2}" height="${b.h+pad*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fc${r.c})"/><path class="fo" d="${r.d}"/>`}}
- else if(!edit&&FILL==="pic"){const vs=REG.filter(r=>v[r.c]);if(vs.length){if(!ARTS)ARTS=makeArt();h=`<clipPath id="fcAll">${vs.map(r=>`<path d="${r.d}"/>`).join("")}</clipPath><g clip-path="url(#fcAll)">${ARTS}</g>`+vs.map(r=>`<path class="fo" d="${r.d}" style="stroke-opacity:.35;stroke-width:.4"/>`).join("")}}
- if(!edit&&FILL!=="color"&&ui.reg&&ui.tab==="region"){const r=RB[ui.reg];if(r)h+=`<path class="selo" d="${r.d}"/>`}
+function paintFill(v){const L=$("fillL");if(!L)return;const edit=ui.mode==="edit";const done=REG.length&&REG.every(r=>v[r.c]);const mode=done?FILL:"photo";svg.classList.toggle("pic",mode==="pic"&&!edit);let h="";
+ if(!edit&&mode==="photo"){const m=regionPhotos();for(const r of REG){const u=m[r.c];if(!u||!v[r.c])continue;const b=rbox(r),pad=1;h+=`<clipPath id="fc${r.c}"><path d="${r.d}"/></clipPath><image href="${esc(u)}" x="${b.x-pad}" y="${b.y-pad}" width="${b.w+pad*2}" height="${b.h+pad*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fc${r.c})"/><path class="fo" d="${r.d}"/>`}}
+ else if(!edit&&mode==="pic"){const vs=REG.filter(r=>v[r.c]);if(vs.length){if(!ARTS)ARTS=makeArt();h=`<clipPath id="fcAll">${vs.map(r=>`<path d="${r.d}"/>`).join("")}</clipPath><g clip-path="url(#fcAll)">${ARTS}</g>`+vs.map(r=>`<path class="fo" d="${r.d}" style="stroke-opacity:.35;stroke-width:.4"/>`).join("")}}
+ if(!edit&&ui.reg&&ui.tab==="region"){const r=RB[ui.reg];if(r)h+=`<path class="selo" d="${r.d}"/>`}
  L.innerHTML=h;
- const n=REG.filter(r=>v[r.c]).length;$("tFillL").textContent=FILLN[FILL];$("tFillP").textContent=FILL==="pic"?Math.floor(n/REG.length*100)+"%":"";
- if(FILL==="pic"&&!edit&&n===REG.length&&REG.length){let seen=false;try{seen=localStorage.getItem("krTravelMap.picDone")==="1"}catch(e){}if(!seen){try{localStorage.setItem("krTravelMap.picDone","1")}catch(e){}showDone()}}}
-function showDone(){const d=document.createElement("div");d.className="done";d.innerHTML=`<div><h2>그림이 완성됐어요</h2><p>전국 ${REG.length}곳을 모두 다녀왔어요. 한 걸음씩 채운 지도가 한 폭의 그림이 됐어요.</p><button class="btn pri">지도 보기</button></div>`;d.addEventListener("click",()=>d.remove());document.body.appendChild(d)}
-function setFill(k){FILL=k;try{localStorage.setItem("krTravelMap.fill",k)}catch(e){}$("fmenu").hidden=true;$("tFill").setAttribute("aria-expanded","false");paintRegions()}
+ const n=REG.filter(r=>v[r.c]).length,all=REG.length&&n===REG.length;
+ $("tFill").hidden=!all;$("tFill").setAttribute("aria-pressed",FILL==="pic");$("tFillL").textContent=FILL==="pic"?"내 사진 보기":"완성 그림 보기";
+ if(all&&!edit){let seen=false;try{seen=localStorage.getItem("krTravelMap.picDone")==="1"}catch(e){}if(!seen){try{localStorage.setItem("krTravelMap.picDone","1")}catch(e){}FILL="pic";try{localStorage.setItem("krTravelMap.fill","pic")}catch(e){}showDone();paintFill(v)}}}
+function showDone(){const d=document.createElement("div");d.className="done";d.innerHTML=`<div><h2>그림이 완성됐어요</h2><p>전국 ${REG.length}곳을 모두 다녀왔어요. 사진 아래에 숨어 있던 그림이 드러났어요. 지도 위 버튼으로 내 사진과 그림을 번갈아 볼 수 있어요.</p><button class="btn pri">그림 보기</button></div>`;d.addEventListener("click",()=>d.remove());document.body.appendChild(d)}
+function setFill(k){FILL=k;try{localStorage.setItem("krTravelMap.fill",k)}catch(e){}paintRegions()}
 function paintRegions(){
  if(!REG.length)return;const v=visits();const dr=new Set(ui.mode==="edit"&&draft?draft.regions:[]);
  svg.querySelectorAll(".rg").forEach(p=>{const c=p.dataset.rc,n=v[c]||0;p.setAttribute("class","rg"+(dr.has(c)?" dr":n>=2?" v2":n>0?" v1":"")+(ui.reg===c&&ui.tab==="region"?" sel":""))});paintFill(v)}
@@ -751,12 +747,10 @@ function saveDraft(){
 // ---------- events
 document.addEventListener("click",async e=>{
  const t=e.target;
- if(!t.closest("#fmenu,#tFill")&&!$("fmenu").hidden){$("fmenu").hidden=true;$("tFill").setAttribute("aria-expanded","false")}
  if(window.__mapDrag&&t.closest("#map"))return;
  const tb=t.closest(".tabs button");if(tb){ui.mode==="edit"||(ui.tab=tb.dataset.tab,ui.log=ui.tab==="logs"?null:ui.log,ui.delAsk=false);if(ui.mode!=="edit"){renderPane();renderMap()}return}
  if(t.id==="tPl"){ui.showPl=!ui.showPl;tabs();drawOverlay();return}
- if(t.closest("#tFill")){const m=$("fmenu");m.hidden=!m.hidden;$("tFill").setAttribute("aria-expanded",!m.hidden);m.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fill===FILL));return}
- {const fb=t.closest("[data-fill]");if(fb){setFill(fb.dataset.fill);return}}
+ if(t.closest("#tFill")){setFill(FILL==="pic"?"photo":"pic");return}
  if(t.id==="tFe"){ui.showFe=!ui.showFe;tabs();drawOverlay();return}
  const go=t.closest("[data-go]");if(go){showScreen(go.dataset.go,true);return}
  if(t.id==="newLog"||t.id==="bNew2"||t.id==="bNew3"){openEditor({});return}
