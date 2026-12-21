@@ -220,6 +220,20 @@ img.best{transform:none;border:0;border-radius:10px;box-shadow:none}
 .tl{border-left:1px solid light-dark(#bcdbe5,#2f5c68)}
 .mchip{border-width:1px}.chip{border-width:1px}
 @media(max-width:860px){h1{font-size:24px}.stat b{font-size:22px}.stat b i{font-size:13px}#newLog{min-height:40px;font-size:14px}}
+/* festivals */
+:root{--fest:light-dark(#e07a5f,#f0a088);--festink:light-dark(#a8472f,#f6b9a6);--festbg:light-dark(#fbe9e3,#3a2a26)}
+#map .fk{cursor:pointer}
+#map.fest .mk{opacity:.3}
+#map .fk rect.d{fill:var(--fest);stroke:var(--paper)}
+#map .fk.sel rect.d{stroke:var(--ink)}
+#map .fk text{fill:var(--festink)}
+.fdot{width:12px;height:12px;border-radius:3px;background:var(--fest);transform:rotate(45deg);flex:none;display:inline-block}
+.dday{font-size:13px;font-weight:700;color:var(--festink);background:var(--festbg);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.dday.on{color:#fff;background:var(--festink)}
+img.fimg{width:100%;max-height:200px;object-fit:cover;border-radius:10px;display:block;margin:4px 0 10px;background:var(--card)}
+.fnote{padding:12px 16px 18px;font-size:13px;color:var(--mute)}
+.fx{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+@media(max-width:420px){.tabs{gap:2px;padding:8px 6px}.tabs button{font-size:14px;padding:0 4px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d7ecf2">
@@ -244,13 +258,14 @@ img.best{transform:none;border:0;border-radius:10px;box-shadow:none}
 </header>
 <main class="screen on" id="scMap" data-screen="map">
  <div id="mapwrap">
-  <div class="mapbar"><button class="mchip" id="tPl" aria-pressed="true">추천 여행지 표시</button><span class="zm"><button class="mchip" id="zIn" aria-label="확대">+</button><button class="mchip" id="zOut" aria-label="축소">−</button><button class="mchip" id="zAll">전체</button></span><span class="hint" id="hint" hidden>지도에서 다녀온 시군구를 눌러 추가하세요</span></div>
+  <div class="mapbar"><button class="mchip" id="tPl" aria-pressed="true">추천 여행지 표시</button><button class="mchip" id="tFe" aria-pressed="true" hidden>축제</button><span class="zm"><button class="mchip" id="zIn" aria-label="확대">+</button><button class="mchip" id="zOut" aria-label="축소">−</button><button class="mchip" id="zAll">전체</button></span><span class="hint" id="hint" hidden>지도에서 다녀온 시군구를 눌러 추가하세요</span></div>
   <svg id="map" viewBox="0 0 612 572" role="img" aria-label="대한민국 시군구 지도"><text x="306" y="286" text-anchor="middle" style="fill:var(--ink);stroke:none">지도 불러오는 중…</text></svg>
  </div>
  <div class="side">
   <div class="tabs" role="tablist">
    <button role="tab" data-tab="region" id="tbRegion">지역</button>
    <button role="tab" data-tab="places" id="tbPlaces">추천 여행지</button>
+   <button role="tab" data-tab="fest" id="tbFest" hidden>축제</button>
    <button role="tab" data-tab="logs" id="tbLogs">여행 기록</button>
   </div>
   <div class="pane" id="pane"></div>
@@ -372,7 +387,8 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 const fmtD=s=>{if(!s)return"";const[y,m,d]=s.split("-");return `${y}년 ${+m}월 ${+d}일`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let REG=[],RB={},PV=[];
-let ui={tab:"places",sel:"jeonju",reg:null,log:null,showPl:true,dur:"all",th:"all",st:"all",q:"",mode:"view"};
+let FEST=[],FUP=null,FBY={};
+let ui={tab:"places",sel:"jeonju",reg:null,log:null,showPl:true,showFe:true,fsel:null,fw:"month",dur:"all",th:"all",st:"all",q:"",mode:"view"};
 let S={},LOGS={},MARK={};
 let draft=null;
 let db=null,assets=null;
@@ -414,6 +430,22 @@ function visiblePl(p){
  if(ui.st==="done"&&!v[p.rc]&&!s.visited)return false;
  if(ui.q){const q=ui.q.trim();if(q&&![p.n,p.r,p.sp,p.ds,p.th.join(" "),RB[p.rc]?.n].join(" ").includes(q))return false}
  return true}
+// ---------- festivals
+const t8=()=>today().replace(/-/g,"");
+const md8=s=>`${+s.slice(4,6)}월 ${+s.slice(6,8)}일`;
+const fDates=f=>f.e&&f.e!==f.s?`${md8(f.s)} ~ ${md8(f.e)}`:md8(f.s);
+const d8=s=>new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8));
+function dday(f){const t=t8();if(f.s<=t)return f.e===t?["오늘까지",1]:["열리는 중",1];return [`D-${Math.round((d8(f.s)-d8(t))/864e5)}`,0]}
+function monthRange(k){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+k);const y=d.getFullYear(),m=d.getMonth()+1;const a=`${y}${String(m).padStart(2,"0")}`;return [a+"01",a+"31",m]}
+function visFest(){const t=t8();return FEST.filter(f=>{if(f.e<t)return false;
+ if(ui.fw==="now")return f.s<=t;
+ if(ui.fw==="month"||ui.fw==="next"){const[a,b]=monthRange(ui.fw==="next"?1:0);return f.s<=b&&f.e>=a}
+ return true})}
+async function loadFest(){
+ if(!STANDALONE)return;
+ try{const r=await fetch("festivals.json",{cache:"no-cache"});if(!r.ok)return;const j=await r.json();
+  FEST=(j.items||[]).filter(f=>f&&f.id&&f.t&&f.s).map(f=>({...f,e:f.e||f.s}));FUP=j.updated||null;FBY=Object.fromEntries(FEST.map(f=>[f.id,f]));
+  $("tbFest").hidden=false;$("tFe").hidden=!FEST.length;renderPane();drawOverlay()}catch(e){}}
 let VB={x:0,y:0,w:612,h:572};
 function setVB(v){const w=Math.min(612,Math.max(110,v.w)),h=w*572/612;VB={w,h,x:Math.min(612-w,Math.max(0,v.x+(v.w-w)/2*0)),y:Math.min(572-h,Math.max(0,v.y))};
  svg.setAttribute("viewBox",`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);svg.classList.toggle("zoomed",VB.w<611);drawOverlay()}
@@ -426,6 +458,9 @@ function drawOverlay(){
  const [hx,hy]=P(37.5665,126.978);const hs=4.5*u;
  let h=`<rect x="${hx-hs}" y="${hy-hs}" width="${hs*2}" height="${hs*2}" transform="rotate(45 ${hx} ${hy})" fill="var(--ink)" stroke="#fff" stroke-width="${1.5*u}"/>`;
  const boxes=[[hx-hs-1,hy-hs-1,hx+hs+1,hy+hs+1],...vis.map(p=>{const[x,y]=P(p.lat,p.lon);return[x-mr-1,y-mr-1,x+mr+1,y+mr+1]})];
+ const fv=ui.showFe&&FEST.length?visFest().filter(f=>f.lat&&f.lon):[];const fr=4.6*u;
+ const fsel=ui.tab==="fest"&&FBY[ui.fsel];svg.classList.toggle("fest",ui.tab==="fest"&&fv.length>0);
+ boxes.push(...fv.map(f=>{const[x,y]=P(f.lat,f.lon);return[x-fr-1,y-fr-1,x+fr+1,y+fr+1]}));
  const X0=VB.x,X1=VB.x+VB.w,Y0=VB.y,Y1=VB.y+VB.h;
  const fits=b=>b[0]>=X0&&b[2]<=X1&&b[1]>=Y0&&b[3]<=Y1&&!boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
  const labs=[];
@@ -440,9 +475,12 @@ function drawOverlay(){
  h+=vis.map(p=>{const[x,y]=P(p.lat,p.lon),s=st(p.id),sel=p.id===ui.sel&&ui.tab==="places";const c=DUR[p.d][1],r=sel?mr*1.4:mr;
   const L=lab[p.id]?`<text x="${lab[p.id][0]}" y="${lab[p.id][1]}" text-anchor="${lab[p.id][2]}" class="${sel?"big":""}">${esc(p.n)}</text>`:"";
   return `<g class="mk${sel?" sel":""}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)} ${DUR[p.d][0]}"><circle class="d" cx="${x}" cy="${y}" r="${r}" fill="${c}" style="stroke-width:${1.8*u}"/>${s.want?`<circle cx="${x}" cy="${y}" r="${r*.38}" fill="#fff"/>`:""}<circle cx="${x}" cy="${y}" r="${Math.max(r+4*u,14*u)}" fill="transparent"/>${L}</g>`}).join("");
+ h+=fv.filter(f=>f!==fsel).concat(fsel&&fsel.lat?[fsel]:[]).map(f=>{const[x,y]=P(f.lat,f.lon),sel=f===fsel,r=sel?fr*1.4:fr;
+  const L=sel?`<text class="big" x="${x+r+4*u}" y="${y+fs*.35}">${esc(f.t.length>14?f.t.slice(0,13)+"…":f.t)}</text>`:"";
+  return `<g class="fk${sel?" sel":""}" data-fid="${esc(f.id)}" tabindex="0" role="button" aria-label="${esc(f.t)} 축제 ${esc(fDates(f))}"><rect class="d" x="${x-r}" y="${y-r}" width="${r*2}" height="${r*2}" rx="${r*.35}" transform="rotate(45 ${x} ${y})" style="stroke-width:${(sel?2.2:1.5)*u}"/><circle cx="${x}" cy="${y}" r="${Math.max(r+4*u,13*u)}" fill="transparent"/>${L}</g>`}).join("");
  ov.innerHTML=h}
 // ---------- panes
-function tabs(){for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===ui.tab&&ui.mode==="view");$("hint").hidden=ui.mode!=="edit";$("tPl").setAttribute("aria-pressed",ui.showPl)}
+function tabs(){for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===ui.tab&&ui.mode==="view");$("hint").hidden=ui.mode!=="edit";$("tPl").setAttribute("aria-pressed",ui.showPl);$("tFe").setAttribute("aria-pressed",ui.showFe)}
 function chips(key,items){return `<div class="row">${items.map(([v,l,c])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${ui[key]===v}">${c?`<span class="dot" style="background:${c}"></span>`:""}${esc(l)}</button>`).join("")}</div>`}
 function placeDetail(){
  const p=byId[ui.sel];if(!p)return"";const s=st(p.id),v=visits(),r=RB[p.rc];
@@ -462,6 +500,23 @@ function panePlaces(){
  return `<div class="filters">${chips("dur",[["all","전체 일정"],["day","당일치기","var(--day)"],["1n","1박 2일","var(--n1)"],["2n","2박 3일","var(--n2)"]])}${chips("th",[["all","모든 테마"],...THEMES.map(t=>[t,t])])}${chips("st",[["all","전체"],["want","가고 싶음"],["todo","안 가본 지역"],["done","다녀온 지역"]])}<input id="q" type="search" placeholder="여행지·지역·사진 포인트 검색" aria-label="여행지 검색" value="${esc(ui.q)}"></div>
  ${placeDetail()}<div class="cnt">${vis.length}곳</div>
  <ul class="ls" id="plist">${vis.map(p=>{const s=st(p.id);return `<li><button data-id="${p.id}" class="${p.id===ui.sel?"sel":""}"><span class="dot" style="background:${DUR[p.d][1]}"></span><span><span class="nm">${esc(p.n)}</span><span class="sub">${esc(p.r)} · ${esc(p.t)}</span></span><span class="st">${v[p.rc]?"정복":s.month?esc(+s.month.slice(5)+"월 계획"):s.want?"가고 싶음":""}</span></button></li>`}).join("")}</ul>`}
+function festRow(f){const[d,on]=dday(f);return `<li><button data-fid="${esc(f.id)}" class="${f.id===ui.fsel?"sel":""}"><span class="fdot"></span><span><span class="nm">${esc(f.t)}</span><span class="sub">${esc(RB[f.rc]?.n||(f.a||"").split(" ").slice(0,2).join(" "))} · ${esc(fDates(f))}</span></span><span class="dday${on?" on":""}">${d}</span></button></li>`}
+function festDetail(){
+ const f=FBY[ui.fsel];if(!f)return"";const[d,on]=dday(f);const r=RB[f.rc];const q=encodeURIComponent(f.t);
+ return `<div class="pad" style="background:var(--card);border-bottom:1px solid var(--line)">${f.img?`<img class="fimg" alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(f.img)}">`:""}<h2 class="t">${esc(f.t)}</h2>
+ <div class="meta"><span class="dday${on?" on":""}">${d}</span><span>${esc(fDates(f))}</span>${r?`<span>${esc(r.n)}</span>`:""}</div>
+ ${f.a?`<span class="lab">장소</span><div>${esc(f.a)}</div>`:""}
+ ${f.tel?`<span class="lab">문의</span><div>${esc(f.tel)}</div>`:""}
+ <div class="acts">${r?`<button class="btn" id="bFReg" data-rc="${esc(f.rc)}">${esc(r.s)} 지역 보기</button>`:""}</div>
+ <div class="fx"><a class="ext" href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">카카오맵에서 보기</a><a class="ext" href="https://search.naver.com/search.naver?query=${q}" target="_blank" rel="noopener">네이버에서 찾아보기</a></div></div>`}
+function paneFest(){
+ const [,,m]=monthRange(0),[,,m2]=monthRange(1);
+ if(!FUP)return `<div class="empty">축제 정보를 준비하고 있어요.<br>하루에 한 번 한국관광공사 자료를 자동으로 새로 받아와요.</div>`;
+ const vis=visFest();
+ return `<div class="filters">${chips("fw",[["now","지금 열리는 중"],["month",`${m}월`],["next",`${m2}월`],["all","앞으로 전체"]])}</div>
+ ${festDetail()}<div class="cnt">축제 ${vis.length}개</div>
+ ${vis.length?`<ul class="ls" id="flist">${vis.map(festRow).join("")}</ul>`:`<div class="empty">이 기간에 등록된 축제가 없어요.</div>`}
+ <div class="fnote">한국관광공사 TourAPI 자료 · ${esc(fmtD(FUP))} 기준. 일정은 바뀔 수 있으니 떠나기 전에 꼭 다시 확인하세요.</div>`}
 function paneRegion(){
  const r=RB[ui.reg];
  if(!r)return `<div class="empty">지도에서 시군구를 눌러보세요.<br>다녀온 곳은 초록색으로 칠해져요.</div>`;
@@ -469,6 +524,7 @@ function paneRegion(){
  return `<div class="pad"><h2 class="t">${esc(r.s)}</h2><div class="meta"><span>${esc(r.p)}</span><span class="badge" style="color:${v?"var(--grn)":"var(--mute)"}">${v?(ls.length?`${ls.length}번 다녀옴`:"다녀옴"):"아직 안 가봄"}</span></div>
  <div class="acts"><button class="btn pri" id="bLogReg">이곳 여행 기록하기</button>${ls.length?"":`<button class="btn" id="bMark">${MARK[r.c]?"색칠 지우기":"기록 없이 색칠만"}</button>`}</div>
  ${ps.length?`<span class="lab">이 지역 추천 여행지</span><div class="pl">${ps.map(p=>`<button class="chip" data-id="${p.id}"><span class="dot" style="background:${DUR[p.d][1]}"></span>${esc(p.n)}</button>`).join("")}</div>`:""}
+ ${(()=>{const fs=FEST.filter(f=>f.rc===r.c&&f.e>=t8());return fs.length?`<span class="lab">이 지역 축제</span><div class="pl">${fs.map(f=>`<button class="chip" data-fid="${esc(f.id)}"><span class="fdot" style="width:9px;height:9px"></span>${esc(f.t)} <span class="note">${esc(fDates(f))}</span></button>`).join("")}</div>`:""})()}
  ${ls.length?`<span class="lab">이곳의 여행 기록</span>`:""}</div>${ls.length?`<ul class="ls">${ls.map(logRow).join("")}</ul>`:""}`}
 function logRow(l){const ph=coverOf(l);return `<li><button data-log="${esc(l.id)}">${ph?`<img class="thumb" alt="" src="${esc(photoUrl(ph))}">`:`<span class="thumb"></span>`}<span><span class="nm">${esc(l.title||"제목 없는 여행")}</span><span class="sub">${esc(fmtD(l.date))} · ${esc((l.regions||[]).map(c=>RB[c]?.s||"").join(", "))}</span></span><span class="st">${l.rating?"★".repeat(l.rating):""}</span></button></li>`}
 function paneLogs(){
@@ -543,7 +599,7 @@ function paneEdit(){
  <div class="acts" style="position:sticky;bottom:0;background:var(--paper);padding:10px 0"><button class="btn pri" id="eSave">저장</button><button class="btn" id="eCancel">취소</button></div></div>`}
 function renderPane(){
  tabs();const pane=$("pane");
- pane.innerHTML=ui.mode==="edit"?paneEdit():ui.tab==="region"?paneRegion():ui.tab==="logs"?paneLogs():panePlaces()}
+ pane.innerHTML=ui.mode==="edit"?paneEdit():ui.tab==="region"?paneRegion():ui.tab==="logs"?paneLogs():ui.tab==="fest"?paneFest():panePlaces()}
 function renderBelow(){
  const v=visits();const n=Object.keys(v).length;
  $("sReg").innerHTML=`${n}<i> / ${REG.length||229}</i>`;$("sBar").style.width=(n/(REG.length||229)*100)+"%";
@@ -594,12 +650,14 @@ document.addEventListener("click",async e=>{
  if(window.__mapDrag&&t.closest("#map"))return;
  const tb=t.closest(".tabs button");if(tb){ui.mode==="edit"||(ui.tab=tb.dataset.tab,ui.log=ui.tab==="logs"?null:ui.log,ui.delAsk=false);if(ui.mode!=="edit"){renderPane();renderMap()}return}
  if(t.id==="tPl"){ui.showPl=!ui.showPl;tabs();drawOverlay();return}
+ if(t.id==="tFe"){ui.showFe=!ui.showFe;tabs();drawOverlay();return}
  const go=t.closest("[data-go]");if(go){showScreen(go.dataset.go,true);return}
  if(t.id==="newLog"||t.id==="bNew2"||t.id==="bNew3"){openEditor({});return}
  // editor
  if(ui.mode==="edit"){
   const rg=t.closest(".rg");if(rg){addRegion(rg.dataset.rc);return}
   const mk=t.closest(".mk");if(mk){const p=byId[mk.dataset.id];if(p)addRegion(p.rc);return}
+  const fk=t.closest(".fk");if(fk){const f=FBY[fk.dataset.fid];if(f&&f.rc)addRegion(f.rc);return}
   if(t.dataset.rm){addRegion(t.dataset.rm);return}
   const ad=t.closest("[data-add]");if(ad){addRegion(ad.dataset.add);setTimeout(()=>$("eRq")?.focus());return}
   const on=t.closest("[data-one]");if(on){const k=on.dataset.one;draft[k]=draft[k]===on.dataset.v?"":on.dataset.v;on.parentNode.querySelectorAll("[data-one]").forEach(b=>b.setAttribute("aria-pressed",draft[k]===b.dataset.v));return}
@@ -613,6 +671,8 @@ document.addEventListener("click",async e=>{
   if(t.id==="eSave"){saveDraft();return}
   if(t.id==="eCancel"){if(assets)for(const p of draft.photos)if(!(draft.orig||[]).includes(p.id))assets.delete(p.id).catch(()=>{});draft=null;ui.mode="view";renderPane();renderMap();return}
   return}
+ const fe=t.closest("[data-fid]");if(fe){ui.fsel=fe.dataset.fid;ui.tab="fest";const f=FBY[ui.fsel];if(f&&!visFest().includes(f))ui.fw="all";renderPane();drawOverlay();paintRegions();if(innerWidth<=860&&fe.closest("#flist"))$("pane").scrollIntoView({block:"start"});else $("pane").scrollTop=0;return}
+ if(t.id==="bFReg"){ui.reg=t.dataset.rc;ui.tab="region";renderPane();renderMap();$("pane").scrollTop=0;return}
  const rg=t.closest(".rg");if(rg){ui.reg=rg.dataset.rc;ui.tab="region";renderPane();renderMap();return}
  const c=t.closest(".chip[data-k]");if(c){ui[c.dataset.k]=c.dataset.v;renderPane();drawOverlay();return}
  const lg=t.closest("[data-log]");if(lg){ui.tab="logs";ui.log=lg.dataset.log;ui.delAsk=false;renderPane();renderMap();if(lg.closest("#album"))toPane();return}
@@ -641,7 +701,7 @@ $("tNight").addEventListener("click",()=>{const n=document.documentElement.class
  svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
  svg.addEventListener("wheel",e=>{if(!e.ctrlKey&&VB.w>=611)return;e.preventDefault();const[x,y]=toSvg(e.clientX,e.clientY);zoomAt(e.deltaY<0?1.2:1/1.2,x,y)},{passive:false});
  const roMap=new ResizeObserver(()=>drawOverlay());roMap.observe(svg);}
-svg.addEventListener("keydown",e=>{const m=e.target.closest(".mk");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();m.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+svg.addEventListener("keydown",e=>{const m=e.target.closest(".mk,.fk");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();m.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 document.addEventListener("change",e=>{const t=e.target;
  if(t.id==="mon"){updPlace(ui.sel,{month:t.value});renderPane();renderBelow()}
  if(t.id==="eFile"&&t.files.length){uploadFiles(t.files);t.value=""}
@@ -662,7 +722,7 @@ hot?.snapshot?.(()=>({ui,draft}));
 const boot=d=>{if(d&&d.ui)ui={...ui,...d.ui,delAsk:false};if(d&&d.draft){draft={plan:[{t:"",x:""}],stay:{},cost:{},transport:[],photos:[],regions:[],...d.draft}}else if(ui.mode==="edit")ui.mode="view";renderAll();loadGeo()};
 // ---------- geo
 async function loadGeo(){
- try{const r=await fetch("regions.json");const j=await r.json();REG=j.r;PV=j.pv;RB=Object.fromEntries(REG.map(x=>[x.c,x]));buildMap();renderAll()}
+ try{const r=await fetch("regions.json");const j=await r.json();REG=j.r;PV=j.pv;RB=Object.fromEntries(REG.map(x=>[x.c,x]));buildMap();renderAll();loadFest()}
  catch(e){svg.innerHTML='<text x="306" y="286" text-anchor="middle" style="fill:var(--ink);stroke:none">지도를 불러오지 못했어요. 새로고침해 주세요.</text>'}}
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
 // ---------- db
