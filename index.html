@@ -391,7 +391,7 @@ function goScreen(s){if(s===ui.screen){const x=document.querySelector(".screen.o
 // ---------- map
 const svg=$("map");let VB={x:70,y:0,w:400,h:572},FIT=VB;
 function buildMap(){
- svg.innerHTML=`<g>${PV.map(d=>`<path class="hl" d="${d}"/>`).join("")}</g><text class="seat" x="424" y="150">동해</text><text class="seat" x="76" y="250">서해</text><text class="seat" x="330" y="505">남해</text>`+
+ svg.innerHTML=`<g>${PV.map(d=>`<path class="hl" d="${d}"/>`).join("")}</g><text class="seat" x="424" y="150">동해</text><text class="seat" x="76" y="250">서해</text><text class="seat" x="236" y="512">남해</text>`+
  `<g id="rg">${REG.map(r=>`<path class="rg" data-rc="${r.c}" d="${r.d}"><title>${esc(r.n)}</title></path>`).join("")}</g><g id="fillL"></g><g>${PV.map(d=>`<path class="pvl" d="${d}"/>`).join("")}</g><g id="trk"></g><g id="ov"></g>`;
  const u=REG.find(r=>r.n==="울릉군");if(u){const[x,y]=P(37.241,131.865);$("inset").innerHTML=`<path class="rg" data-rc="${u.c}" d="${u.d}" style="stroke:var(--coast)"/><text x="${u.x}" y="${u.y+20}" text-anchor="middle">울릉도</text><circle cx="${x}" cy="${y}" r="2.2" fill="var(--land)" stroke="var(--coast)" stroke-width=".6"/><text x="${x-4}" y="${y+15}" text-anchor="middle">독도</text>`}
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of REG){if(r.n==="울릉군")continue;const b=rbox(r);if(b.x<92&&b.w<60)continue;x0=Math.min(x0,Math.max(b.x,96));y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)}
