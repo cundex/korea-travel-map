@@ -56,17 +56,18 @@ h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}
 #mapwrap{position:relative;flex:1;min-height:0;background:var(--sea);overflow:hidden}
 #map{display:block;width:100%;height:100%;touch-action:none}
 #map .hl{fill:var(--shore);stroke:var(--shore);stroke-width:9;stroke-linejoin:round}
-.rg{fill:var(--land);stroke:var(--rl);stroke-width:.5;cursor:pointer}
+.rg{fill:var(--land);stroke:var(--rl);stroke-width:calc(.5px*var(--z,1));cursor:pointer}
 .rg.w{fill:var(--wish)}.rg.v1{fill:var(--v1)}.rg.v2{fill:var(--v2)}.rg.dr{fill:var(--blue)}
-.pvl{fill:none;stroke:var(--pv);stroke-width:.9;stroke-linejoin:round;pointer-events:none}
-.selo{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round}
-.fo{fill:none;stroke:var(--bg);stroke-width:.7}
+.pvl{fill:none;stroke:var(--pv);stroke-width:calc(.9px*var(--z,1));stroke-linejoin:round;pointer-events:none}
+.selo{fill:none;stroke:var(--ink);stroke-width:calc(1.7px*var(--z,1));stroke-linejoin:round}
+.fo{fill:none;stroke:var(--bg);stroke-width:calc(.7px*var(--z,1))}
 #map #fillL,#map #trk{pointer-events:none}
 #map text{font-family:var(--font);font-weight:500;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-linejoin:round;pointer-events:none;letter-spacing:-.02em}
 #ov text{font-size:1em;stroke-width:.24em}#ov text.big{font-size:1.25em;font-weight:700}#ov text.rl{font-size:.84em;fill:var(--vt);stroke:var(--v1);stroke-width:.2em}
 #ov text.ph{fill:#fff;stroke:rgba(16,30,28,.62);stroke-width:.26em}
 #map text.seat{fill:var(--coast);stroke:none;font-size:11px;font-weight:400;letter-spacing:.5em}
-#map .mk,#map .fk{cursor:pointer}#map .mk circle.d{stroke:var(--bg)}#map .mk.sel circle.d{stroke:var(--ink)}
+#map .mk,#map .fk{cursor:pointer}#map .mk circle.d{stroke:var(--bg)}#map .mk,#map .fk{outline:none}#map .hit{fill:transparent;stroke:none}#map :focus-visible>.hit{stroke:var(--blue)}#map.picked .mk,#map.picked .fk{opacity:.45}
+#map .pin{pointer-events:none}#map .pin path{stroke:var(--bg);stroke-width:2;stroke-linejoin:round}#map .pin circle{fill:var(--bg)}#map .pin ellipse{fill:var(--ink);opacity:.22}#map .pin text{font-weight:700}
 #map .fk rect.d{fill:var(--fest);stroke:var(--bg)}
 #map .tk{fill:none;stroke:var(--fp);stroke-linecap:round;stroke-linejoin:round}#map .tkp,.mini .tkp{fill:none;stroke:var(--blue);stroke-linecap:round;stroke-linejoin:round}
 #map .tke{fill:var(--bg);stroke:var(--fp)}#map .now{fill:var(--fp);stroke:var(--bg)}
@@ -399,8 +400,10 @@ function buildMap(){
 function fit(reset){if(!BASE)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const k=Math.max((BASE.w+22)/W,(BASE.h+22)/H),w=W*k,h=H*k,full=VB.w>=FIT.w-.5;FIT={w,h,x:BASE.x+BASE.w/2-w/2,y:BASE.y+BASE.h/2-h/2};setVB(reset||full?FIT:{...VB,h:VB.w*H/W})}
 function setVB(v){const w=Math.min(FIT.w,Math.max(26,v.w)),h=w*FIT.h/FIT.w,low=LAY.some(l=>l.free)?h*.5:0;
  VB={w,h,x:Math.min(FIT.x+FIT.w-w,Math.max(FIT.x,v.x)),y:Math.min(FIT.y+FIT.h-h+low,Math.max(FIT.y,v.y))};
- svg.setAttribute("viewBox",`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);$("zAll").hidden=VB.w>FIT.w-1;drawOverlay();drawTracks()}
+ svg.style.setProperty("--z",Math.pow(VB.w/FIT.w,.75).toFixed(3));svg.setAttribute("viewBox",`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);$("zAll").hidden=VB.w>FIT.w-1;drawOverlay();drawTracks()}
 function zoomAt(f,cx,cy){const w=Math.min(FIT.w,Math.max(26,VB.w/f)),h=w*FIT.h/FIT.w;if(cx==null){cx=VB.x+VB.w/2;cy=VB.y+VB.h/2}setVB({x:cx-(cx-VB.x)/VB.w*w,y:cy-(cy-VB.y)/VB.h*h,w})}
+// 고른 핀이 아래 창에 가리지 않게 옮겨요
+function showPt(la,lo){const[x,y]=P(la,lo),px=(x-VB.x)/VB.w,py=(y-VB.y)/VB.h;if(px>.14&&px<.86&&py>.12&&py<.37)return;setVB({w:VB.w,x:px>.14&&px<.86?VB.x:x-VB.w/2,y:y-VB.h*.26})}
 function showReg(r){if(r.n==="울릉군")return;if(VB.w<FIT.w*.7&&r.x>VB.x&&r.x<VB.x+VB.w&&r.y>VB.y&&r.y<VB.y+VB.h*.42)return;const b=rbox(r);if(r.y>VB.y+VB.h*.42||b.w<9){const w=Math.max(26,Math.min(VB.w,Math.max(b.w*5,FIT.w*(b.w<9?.3:.85)))),h=w*FIT.h/FIT.w;setVB({w,x:r.x-w/2,y:r.y-h*.25})}}
 const hex=c=>"#"+c.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,"0")).join("");
 const mix=(c,d,k)=>c.map((x,i)=>x+(d[i]-x)*k);
@@ -471,17 +474,22 @@ function drawOverlay(){
  const boxes=vis.map(p=>{const[x,y]=P(p.lat,p.lon);return[x-mr-1,y-mr-1,x+mr+1,y+mr+1]});
  const fv=PICK?[]:ui.showFe?festNow().filter(f=>f.lat):FBY[ui.fsel]?.lat?[FBY[ui.fsel]]:[];const fr=4.4*u;
  boxes.push(...fv.map(f=>{const[x,y]=P(f.lat,f.lon);return[x-fr,y-fr,x+fr,y+fr]}));
+ // 고른 곳: 작은 핀과 이름. 이름 자리를 먼저 잡아 지역 이름과 겹치지 않게 해요
+ const pf=!PICK&&FBY[ui.fsel],pp=!PICK&&byId[ui.sel],cut=s=>s.length>16?s.slice(0,15)+"…":s,pinP=pf&&pf.lat?{la:pf.lat,lo:pf.lon,t:cut(pf.t),c:"var(--fest)"}:pp?{la:pp.lat,lo:pp.lon,t:cut(pp.n),c:DUR[pp.d][1]}:null;
+ const[pinX,pinY]=pinP?P(pinP.la,pinP.lo):[0,0],pinW=pinP?pinP.t.length*13*u:0;
+ if(pinP){const a=Math.max(VB.x,Math.min(VB.x+VB.w-pinW,pinX-pinW/2));boxes.push([pinX-11*u,pinY-31*u,pinX+11*u,pinY],[a,pinY+3*u,a+pinW,pinY+22*u])}
  const X0=VB.x,X1=VB.x+VB.w,Y0=VB.y,Y1=VB.y+VB.h;
  const fits=b=>b[0]>=X0&&b[2]<=X1&&b[1]>=Y0&&b[3]<=Y1&&!boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
  let h="";const selR=!PICK&&ui.reg&&RB[ui.reg];
  if(selR&&selR.n!=="울릉군"){const w=selR.s.length*cw*1.25;h+=`<text class="big" x="${selR.x}" y="${selR.y+fs*.4}" text-anchor="middle">${esc(selR.s)}</text>`;boxes.push([selR.x-w/2,selR.y-fs*.8,selR.x+w/2,selR.y+fs*.6])}
  const ph=PICK?{}:regionPhotos(),big=VB.w<FIT.w*.45;
  for(const r of REG){if(r===selR||r.n==="울릉군"||!(v[r.c]||WISH[r.c]||big||PICK?.set.has(r.c)))continue;const w=r.s.length*cw*.86;const b=[r.x-w/2,r.y-fs*.45,r.x+w/2,r.y+fs*.4];if(fits(b)){boxes.push(b);h+=`<text class="${v[r.c]&&!PICK?(ph[r.c]?"rl ph":"rl"):""}" style="${v[r.c]?"":"font-size:.84em"}" x="${r.x}" y="${r.y+fs*.28}" text-anchor="middle">${esc(r.s)}</text>`}}
- h+=vis.map(p=>{const[x,y]=P(p.lat,p.lon),sel=p.id===ui.sel,r=sel?mr*1.35:mr,w=p.n.length*cw,g=r+4*u;let L="";
-  for(const c of [[x+g,"start",[x+g,y-fs*.55,x+g+w,y+fs*.55]],[x-g,"end",[x-g-w,y-fs*.55,x-g,y+fs*.55]]])if(sel||fits(c[2])){boxes.push(c[2]);L=`<text x="${c[0]}" y="${y+fs*.35}" text-anchor="${c[1]}">${esc(p.n)}</text>`;break}
-  return `<g class="mk${sel?" sel":""}" data-a="place" data-v="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)}"><circle class="d" cx="${x}" cy="${y}" r="${r}" fill="${DUR[p.d][1]}" style="stroke-width:${1.8*u}"/><circle cx="${x}" cy="${y}" r="${14*u}" fill="transparent"/>${L}</g>`}).join("");
- h+=fv.map(f=>{const[x,y]=P(f.lat,f.lon);return `<g class="fk" data-a="fest" data-v="${esc(f.id)}" tabindex="0" role="button" aria-label="${esc(f.t)}"><rect class="d" x="${x-fr}" y="${y-fr}" width="${fr*2}" height="${fr*2}" rx="${fr*.35}" transform="rotate(45 ${x} ${y})" style="stroke-width:${1.5*u}"/><circle cx="${x}" cy="${y}" r="${13*u}" fill="transparent"/></g>`}).join("");
- ov.innerHTML=h}
+ h+=vis.filter(p=>p!==byId[ui.sel]).map(p=>{const[x,y]=P(p.lat,p.lon),r=mr,w=p.n.length*cw,g=r+4*u;let L="";
+  for(const c of [[x+g,"start",[x+g,y-fs*.55,x+g+w,y+fs*.55]],[x-g,"end",[x-g-w,y-fs*.55,x-g,y+fs*.55]]])if(fits(c[2])){boxes.push(c[2]);L=`<text x="${c[0]}" y="${y+fs*.35}" text-anchor="${c[1]}">${esc(p.n)}</text>`;break}
+  return `<g class="mk" data-a="place" data-v="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)}"><circle class="d" cx="${x}" cy="${y}" r="${r}" fill="${DUR[p.d][1]}" style="stroke-width:${1.8*u}"/><circle class="hit" cx="${x}" cy="${y}" r="${14*u}" style="stroke-width:${2*u}"/>${L}</g>`}).join("");
+ h+=fv.filter(f=>f!==FBY[ui.fsel]).map(f=>{const[x,y]=P(f.lat,f.lon);return `<g class="fk" data-a="fest" data-v="${esc(f.id)}" tabindex="0" role="button" aria-label="${esc(f.t)}"><rect class="d" x="${x-fr}" y="${y-fr}" width="${fr*2}" height="${fr*2}" rx="${fr*.35}" transform="rotate(45 ${x} ${y})" style="stroke-width:${1.5*u}"/><circle class="hit" cx="${x}" cy="${y}" r="${13*u}" style="stroke-width:${2*u}"/></g>`}).join("");
+ if(pinP){const x=pinX,y=pinY,l=x-VB.x<pinW/2+6*u?"start":X1-x<pinW/2+6*u?"end":"middle",lx=l==="start"?VB.x+8*u:l==="end"?X1-8*u:x;h+=`<g class="pin"><ellipse cx="${x}" cy="${y}" rx="${5*u}" ry="${2*u}"/><path transform="translate(${x} ${y}) scale(${u})" fill="${pinP.c}" d="M0 0C-2.5-6-10.5-11-10.5-19.5A10.5 10.5 0 1 1 10.5-19.5C10.5-11 2.5-6 0 0Z"/><circle cx="${x}" cy="${y-19.5*u}" r="${3.8*u}"/><text x="${lx}" y="${y+17*u}" text-anchor="${l}">${esc(pinP.t)}</text></g>`}
+ svg.classList.toggle("picked",!!pinP);ov.innerHTML=h}
 function renderMap(){if(!REG.length)return;paintRegions();drawOverlay();drawTracks();const v=visits(),n=REG.filter(r=>v[r.c]).length;$("mBig").innerHTML=`${n}<small>/ ${REG.length}</small>`;renderNext()}
 function renderNext(){const b=$("nextRow"),t=trips().find(t=>t.date),past=trips().find(t=>t.date&&endOf(t)<today());
  if(past){b.dataset.a="tripToLog";b.dataset.v=past.id;b.innerHTML=`<span><b>${esc(tripName(past))}, 잘 다녀오셨나요?</b><span class="s">사진과 함께 기록으로 남기기</span></span>${go}`;return}
@@ -596,7 +604,8 @@ VIEWS.region=L=>{const r=RB[L.a.c],v=visits()[r.c]||0,ls=logs().filter(l=>(l.reg
  ${ts.length?ul(ts.map(tripRow)):""}${ls.length?ul(ls.map(logRow)):""}
  ${ps.length?`<div class="sh" style="padding-top:12px"><h2>가볼 만한 곳</h2></div>${ul(ps.map(placeRow))}`:""}${fs.length?`<div class="sh" style="padding-top:12px"><h2>축제</h2></div>${ul(fs.slice(0,5).map(festRow))}`:""}
  ${!ls.length&&MARK[r.c]?`<button class="row red" data-a="unmark" data-v="${r.c}">예전에 칠한 색 지우기</button>`:""}`}};
-function openRegion(c){const L=LAY[LAY.length-1];ui.reg=c;ui.sel=null;if(L&&L.free){L.k="region";L.a={c};draw(L)}else sheet("region",{c},{free:true,close(){ui.reg=null;ui.sel=null;ui.fsel=null;setVB(VB);renderMap()}});showReg(RB[c]);renderMap()}
+const unpick=()=>{ui.reg=null;ui.sel=null;ui.fsel=null;setVB(VB);renderMap()};
+function openRegion(c){const L=LAY[LAY.length-1];ui.reg=c;ui.sel=null;ui.fsel=null;if(L&&L.free){L.k="region";L.a={c};draw(L)}else sheet("region",{c},{free:true,close:unpick});showReg(RB[c]);renderMap()}
 VIEWS.place=L=>{const p=byId[L.a.id],s=st(p.id),y=ui.py;
  return{sheet:1,free:L.free,title:p.n,act:`<button class="ib" data-a="want" data-v="${p.id}" aria-pressed="${!!s.want}" aria-label="가고 싶은 곳" style="color:${s.want?"var(--wishl)":"inherit"}">${ic(s.want?"f-bookmark-simple":"bookmark-simple")}</button>`,
  html:`<p class="pad" style="margin-bottom:14px">${esc(p.ds)}</p><dl class="kv"><dt>일정</dt><dd>${DUR[p.d][0]}, 서울에서 ${esc(p.t)}</dd><dt>사진</dt><dd>${esc(p.sp)}</dd><dt>좋은 달</dt><dd>${p.m.map(m=>m+"월").join(", ")}</dd><dt>계획한 달</dt><dd><select class="in" data-c="mon" data-v="${p.id}" aria-label="계획한 달" style="min-height:38px;padding:4px 0"><option value="">정하지 않음</option>${[y,y+1].flatMap(Y=>Array.from({length:12},(_,i)=>`${Y}-${pad2(i+1)}`)).concat(s.month&&![y,y+1].includes(+s.month.slice(0,4))?[s.month]:[]).map(m=>`<option value="${m}"${s.month===m?" selected":""}>${m.slice(0,4)}년 ${+m.slice(5)}월</option>`).join("")}</select></dd></dl>
@@ -777,14 +786,15 @@ function tripIcs(t){const e=s=>String(s||"").replace(/([\\;,])/g,"\\$1").replace
  let s=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//kr-travel-map//KO\r\n`+ev("trip-"+t.id,`DTSTART;VALUE=DATE:${d8c(t.date)}`,`DTEND;VALUE=DATE:${d8c(addDay(endOf(t),1))}`,tripName(t),rns(t.regions,9));
  for(const x of itemSort(t))if(x.t){const a=D(addDay(t.date,x.d-1));a.setHours(+x.t.slice(0,2),+x.t.slice(3));const f=d=>d.toISOString().replace(/[-:]|\.\d+/g,"");s+=ev(x.id,"DTSTART:"+f(a),"DTEND:"+f(new Date(+a+36e5)),x.n,[x.m,x.r].filter(Boolean).join("\n"))}
  return new File([s+"END:VCALENDAR\r\n"],"여행.ics",{type:"text/calendar"})}
+// 지도에서 여행지나 축제를 고르면 핀을 세우고 아래 창을 열어요
+function pickPin(k,id){ui.reg=null;ui.sel=k==="place"?id:null;ui.fsel=k==="fest"?id:null;const L=topL(),o=k==="fest"?FBY[id]:byId[id];if(L?.free){L.k=k;L.a={id};draw(L)}else sheet(k,{id},{free:true,close:unpick});if(o?.lat)showPt(o.lat,o.lon);renderMap()}
 const ACT={
  go:v=>goScreen(v),back:()=>back(),
  search:()=>{ui.sy="";open("search",{},{form:true});topL().el.querySelector("input").focus()},layersSheet:()=>sheet("layers"),
  zoomAll:()=>setVB(FIT),fill:()=>{FILL=FILL==="pic"?"photo":"pic";LS.set("fill",FILL);paintRegions()},rec:()=>REC?stopRec():startRec(),
  region(v){if(ui.screen==="map"&&LAY.every(l=>l.free)){openRegion(v);return}ACT.regionMap(v)},
  async regionMap(v){await reveal();if(ui.screen!=="map")goScreen("map");setTimeout(()=>openRegion(v),histOk?60:0)},
- place(v,el){if(el.closest("#map")){ui.sel=v;ui.reg=null;const L=topL();if(L?.free){L.k="place";L.a={id:v};draw(L)}else sheet("place",{id:v},{free:true,close(){ui.sel=null;ui.reg=null;renderMap()}});renderMap()}else sheet("place",{id:v})},
- fest(v,el){if(el.closest("#map")){const L=topL();if(L?.free){L.k="fest";L.a={id:v};draw(L)}else sheet("fest",{id:v},{free:true,close(){ui.reg=null;ui.sel=null;renderMap()}})}else sheet("fest",{id:v})},
+ place(v,el){if(!el.closest("#map")){sheet("place",{id:v});return}pickPin("place",v)},fest(v,el){if(!el.closest("#map")){sheet("fest",{id:v});return}pickPin("fest",v)},
  wish(v){setWish(v,!WISH[v]);toast(WISH[v]?`${rn(v)}, 가고 싶은 곳에 담았어요`:"가고 싶은 곳에서 뺐어요");refresh()},want(v){updPlace(v,{want:!st(v).want});refresh()},
  unmark(v){delete MARK[v];dbSet("marks",v,null);refresh()},
  filt(v,el){ui[el.dataset.k]=v;draw(topL())},aview(v){ui.aview=v;renderScreen()},ay(v){ui.ay=v;renderScreen()},syr(v){ui.syr=+v;renderScreen()},prov(v){ui.prov=ui.prov===v?null:v;renderScreen()},yr(v){ui.py=+v;const s=$("scPlan").scrollTop;renderScreen();$("scPlan").scrollTop=s},
