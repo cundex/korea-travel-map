@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="color-scheme" content="only light" id="csm">
-<title>대한민국 여행지도</title>
-<meta name="claude:search" content="전국 229개 시군구를 다녀올 때마다 색칠하는 대한민국 여행 지도 앱입니다. 여행 전에는 날짜별 일정, 준비물, 경비를 계획하고, 다녀온 뒤에는 사진과 함께 기록으로 남깁니다. 여행 앨범, 올해 여행 현황, 공유 이미지가 있습니다.">
+<title>여모담</title>
+<meta name="claude:search" content="여모담은 여행의 모든 것을 담는 앱입니다. 전국 229개 시군구를 다녀올 때마다 지도가 색칠됩니다. 여행 전에는 날짜별 일정, 준비물, 경비를 계획하고, 다녀온 뒤에는 사진과 함께 기록으로 남깁니다. 여행 앨범, 올해 여행 현황, 공유 이미지가 있습니다.">
 <script>try{var d=document.documentElement;if(localStorage.getItem("krTravelMap.theme")==="night"){d.classList.add("night");document.getElementById("csm").content="dark"}if(localStorage.getItem("krTravelMap.look")==="mini")d.setAttribute("data-theme","mini")}catch(e){}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -202,7 +202,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="여행지도">
+<meta name="apple-mobile-web-app-title" content="여모담">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -235,7 +235,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
    <div class="bs" style="padding:14px 20px 0"><button class="b p" id="clIn">구글로 로그인</button><button class="b" id="clOut" hidden>로그아웃</button></div><p class="hint" id="clMsg" aria-live="polite"></p></div>
   <div class="sec"><div class="sh"><h2>백업</h2></div><div id="bkRows"></div><input type="file" id="bkIn" accept=".json,application/json" hidden><p class="hint" id="bkMsg" aria-live="polite"></p></div>
   <div class="sec" id="trkSec" hidden><div class="sh"><h2>발자취</h2></div><button class="row" id="tTrk" data-a="showTrk" role="switch"><span class="m"><b>지도에 발자취 보이기</b><span>걸은 길과 사진 찍은 곳을 이은 선</span></span><span class="sw"></span></button><ul id="trkList"></ul></div>
-  <div class="sec"><div class="hint" style="padding-top:18px">시군구 경계는 통계청 2013년 자료를 지금의 기초자치단체 229곳에 맞춰 합쳤어요. 날씨는 Open-Meteo(CC BY 4.0), 축제는 한국관광공사 TourAPI 자료예요. <span id="sync"></span></div></div>
+  <div class="sec"><div class="sh"><h2>여모담</h2><span class="r num" id="ver"></span></div><p class="pad" style="font-size:15px;color:var(--sub)">여행의 모든 것을 담다</p><div class="hint" style="padding-top:14px">시군구 경계는 통계청 2013년 자료를 지금의 기초자치단체 229곳에 맞춰 합쳤어요. 날씨는 Open-Meteo(CC BY 4.0), 축제는 한국관광공사 TourAPI 자료예요. <span id="sync"></span></div></div>
  </div></section>
  <nav class="nav" aria-label="화면 전환"><button data-a="go" data-v="map"><svg class="ic off"><use href="#i-map-trifold"/></svg><svg class="ic on"><use href="#f-map-trifold"/></svg><span>지도</span></button><button data-a="go" data-v="plan"><svg class="ic off"><use href="#i-calendar-check"/></svg><svg class="ic on"><use href="#f-calendar-check"/></svg><span>계획</span></button><button data-a="go" data-v="log"><svg class="ic off"><use href="#i-images-square"/></svg><svg class="ic on"><use href="#f-images-square"/></svg><span>앨범</span></button><button data-a="go" data-v="stat"><svg class="ic off"><use href="#i-chart-bar"/></svg><svg class="ic on"><use href="#f-chart-bar"/></svg><span>현황</span></button><button data-a="go" data-v="set"><svg class="ic off"><use href="#i-gear-six"/></svg><svg class="ic on"><use href="#f-gear-six"/></svg><span>설정</span></button></nav>
  <div id="layers"></div>
@@ -295,6 +295,8 @@ const PLACES=[
 const P2R={"ganghwa": "23310", "suwon": "31010", "incheon": "23010", "yangpyeong": "31380", "gapyeong": "32010", "chuncheon": "32010", "paju": "31200", "cheongju": "33010", "daejeon": "25030", "asan": "34040", "seosan": "34050", "gangneung": "32030", "sokcho": "32060", "yangyang": "32410", "pyeongchang": "32340", "jeongseon": "32350", "yeongwol": "32330", "samcheok": "32070", "danyang": "33380", "yeongju": "37060", "andong": "37040", "mungyeong": "37090", "gongju": "34020", "boryeong": "34030", "taean": "34380", "jeonju": "35010", "gunsan": "35020", "byeonsan": "35380", "gochang": "35370", "gwangju": "24020", "damyang": "36310", "gokseong": "36320", "suncheon": "36030", "yeosu": "36020", "boseong": "36360", "mokpo": "36010", "sinan": "36480", "haenam": "36400", "hadong": "38360", "jinju": "38030", "namhae": "38350", "tongyeong": "38050", "daegu": "22010", "gyeongju": "37020", "pohang": "37010", "busan": "21090", "ulleung": "37430", "jeju": "39010"};
 {
 const PREVIEW=false;
+// 안드로이드 설치 앱 안에서만 있는 다리(MainActivity.Bridge). 웹에서는 null이라 아래 APP 갈래를 타지 않아요
+const APP=!PREVIEW&&window.Droid||null;
 // ---------- basics
 const C=Math.cos(36*Math.PI/180),K=100;
 const P=(lat,lon)=>[(lon-124.5)*K*C,(38.7-lat)*K];
@@ -345,6 +347,7 @@ let db=null,assets=null,PICK=null;
 const FB={"apiKey": "AIzaSyB_zkHu-CHYyrhPxyoiE3oZXjzsyi1eQ2o", "authDomain": "korea-travel-map-10539.firebaseapp.com", "projectId": "korea-travel-map-10539", "storageBucket": "korea-travel-map-10539.firebasestorage.app", "messagingSenderId": "1091368137274", "appId": "1:1091368137274:web:a4c8bbcb7b088f2e387b03"};const URLS=new Map();
 let fullWarn=false;
 const saveLocal=()=>{let ok=LS.set("v1",JSON.stringify(S));ok=LS.set("v2",JSON.stringify({logs:LOGS,marks:MARK}))&&ok;ok=LS.set("trips",JSON.stringify(TR))&&ok;ok=LS.set("wish",JSON.stringify(WISH))&&ok;if(!ok&&!fullWarn){fullWarn=true;toast("휴대폰 저장 공간이 부족해요. 백업 파일을 만들어 주세요.")}};
+const VER="";$("ver").textContent=VER;
 const setSync=t=>$("sync").textContent=t||"";
 const st=id=>S[id]||{};
 const list=o=>Object.entries(o).map(([id,l])=>({id,...l}));
@@ -492,8 +495,9 @@ function drawOverlay(){
  svg.classList.toggle("picked",!!pinP);ov.innerHTML=h}
 function renderMap(){if(!REG.length)return;paintRegions();drawOverlay();drawTracks();const v=visits(),n=REG.filter(r=>v[r.c]).length;$("mBig").innerHTML=`${n}<small>/ ${REG.length}</small>`;renderNext()}
 function renderNext(){const b=$("nextRow"),t=trips().find(t=>t.date),past=trips().find(t=>t.date&&endOf(t)<today());
- if(past){b.dataset.a="tripToLog";b.dataset.v=past.id;b.innerHTML=`<span><b>${esc(tripName(past))}, 잘 다녀오셨나요?</b><span class="s">사진과 함께 기록으로 남기기</span></span>${go}`;return}
+ if(past){b.dataset.a="tripToLog";b.dataset.v=past.id;b.innerHTML=`<span><b>${esc(tripName(past))}, 잘 다녀오셨나요?</b><span class="s">사진과 함께 기록으로 담기</span></span>${go}`;return}
  if(t){b.dataset.a="trip";b.dataset.v=t.id;b.innerHTML=`<span><b>${esc(tripName(t))}</b><span class="s">${esc(rangeT(t))}, ${nightsT(t)}</span></span><span class="dd num">${ddayT(t)}</span>${go}`;return}
+ if(!logs().length){b.dataset.a="go";b.dataset.v="log";b.innerHTML=`<span><b>첫 여행 담기</b><span class="s">사진을 고르면 날짜와 지역을 채워 드려요</span></span>${go}`;return}
  b.dataset.a="newTrip";b.dataset.v="";b.innerHTML=`<span><b>다음 여행 정하기</b><span class="s">아직 잡아 둔 여행이 없어요</span></span>${go}`}
 // 지역 고르기: 지도에서 눌러 고르고 돌아와요
 function pick(cur,cb){PICK={set:new Set(cur),cb};ui.reg=null;const L=open("pick",{},{form:true,close(){PICK=null;document.body.classList.remove("pick");const s=PICKBACK;PICKBACK=null;if(s&&s!=="map")showScreen(s);requestAnimationFrame(()=>fit(true));renderMap()}});L.el.style.display="none";PICKBACK=ui.screen;const keep=ui.screen;if(ui.screen!=="map"){showScreen("map");ui.screen=keep}document.body.classList.add("pick");pickBar();requestAnimationFrame(()=>{fit(true);renderMap()})}
@@ -524,7 +528,14 @@ function dday(f){const t=t8();if(f.s<=t)return f.e===t?["오늘까지",1]:["열�
 function monthRange(k){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+k);const y=d.getFullYear(),m=d.getMonth()+1;const a=`${y}${String(m).padStart(2,"0")}`;return [a+"01",a+"31",m]}
 const festNow=()=>FEST.filter(f=>f.e>=t8());
 function visFest(){const t=t8();return FEST.filter(f=>{if(f.e<t)return false;if(ui.fw==="now")return f.s<=t;if(ui.fw==="month"||ui.fw==="next"){const[a,b]=monthRange(ui.fw==="next"?1:0);return f.s<=b&&f.e>=a}return true})}
-async function loadFest(){try{const r=await fetch("festivals.json",{cache:"no-cache"});if(!r.ok)return;const j=await r.json();FEST=(j.items||[]).filter(f=>f&&f.id&&f.t&&f.s).map(f=>({...f,e:f.e||f.s}));FUP=j.updated||null;FBY=Object.fromEntries(FEST.map(f=>[f.id,f]));refresh()}catch(e){}}
+function useFest(j){FEST=(j.items||[]).filter(f=>f&&f.id&&f.t&&f.s).map(f=>({...f,e:f.e||f.s}));FUP=j.updated||null;FBY=Object.fromEntries(FEST.map(f=>[f.id,f]));refresh()}
+const getFest=async u=>{try{const r=await fetch(u,{cache:"no-cache"}),j=r.ok?await r.json():null;return j&&Array.isArray(j.items)?j:null}catch(e){return null}};
+let festAt=0;
+async function loadFest(){if(!APP){const j=await getFest("festivals.json");if(j)useFest(j);return}
+ // 설치 앱: 앱에 든 목록이나 지난번에 받은 목록을 먼저 보여 주고, 매일 갱신되는 목록을 받아 바꿔요
+ festAt=Date.now();const a=await getFest("festivals.json"),b=LS.json("fest",null),o=b&&(!a||String(b.updated)>String(a.updated))?b:a;if(o&&!FEST.length)useFest(o);
+ const n=await getFest("https://raw.githubusercontent.com/cundex/korea-travel-map/main/festivals.json");if(n&&n.items.length){LS.set("fest",JSON.stringify(n));useFest(n)}else festAt=0}
+if(APP)document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&REG.length&&Date.now()-festAt>216e5)loadFest()});
 function festIn(o){if(!o.date)return[];const a=o.date.replace(/-/g,""),b=endOf(o).replace(/-/g,"");return FEST.filter(f=>(o.regions||[]).includes(f.rc)&&f.s<=b&&f.e>=a)}
 // ---------- weather (Open-Meteo): 시군구 가운데 좌표만 보내요
 let WX=LS.json("wx",{});const wxBusy=new Set();
@@ -544,7 +555,7 @@ function hav(a,b,c,d){const R=6371e3,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math
 function trkLen(p){let s=0;for(let i=3;i<p.length;i+=3)s+=hav(p[i-3],p[i-2],p[i],p[i+1]);return s}
 const fmtKm=m=>m<1000?Math.round(m)+"m":(m/1000).toFixed(m<10000?1:0)+"km";
 const fmtDur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:`${m}분`};
-async function keepAwake(){try{if("wakeLock"in navigator&&document.visibilityState==="visible"&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
+async function keepAwake(){if(APP)return APP.keepOn(true);try{if("wakeLock"in navigator&&document.visibilityState==="visible"&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
 function onPos(pos){const c=pos.coords,la=+c.latitude.toFixed(5),lo=+c.longitude.toFixed(5),ts=Math.round(pos.timestamp/1000);NOW=[la,lo];
  if(REC&&!REC.cent){REC.cent=1;const[x,y]=P(la,lo),w=34,h=w*FIT.h/FIT.w;setVB({x:x-w/2,y:y-h/2,w})}
  if(!REC)return;if(c.accuracy>80){drawTracks();return}const p=REC.p,n=p.length;
@@ -556,7 +567,7 @@ function recStatus(){const s=$("recS"),b=$("recB");b.classList.toggle("on",!!REC
  if(!REC){if(!s.dataset.keep)s.hidden=true;return}const sec=Math.round(Date.now()/1000-REC.s);
  s.hidden=false;s.innerHTML=`<b>발자취 기록 중 · ${fmtKm(trkLen(REC.p))} · ${fmtDur(sec)}</b><small>${wake?"화면이 꺼지지 않게 해 두었어요. ":""}화면이 꺼지거나 다른 앱을 쓰는 동안은 위치를 받을 수 없어요.${REC.gaps?` 끊긴 구간 ${REC.gaps}곳은 직선으로 이었어요.`:""}</small>`}
 function startRec(){REC={id:"t"+uid(),s:Math.round(Date.now()/1000),p:[]};saveRec();startWatch();keepAwake();clearInterval(recTimer);recTimer=setInterval(recStatus,15000);recStatus()}
-function stopRec(silent){if(!REC)return;clearInterval(recTimer);if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}try{wake&&wake.release()}catch(e){}wake=null;
+function stopRec(silent){if(!REC)return;clearInterval(recTimer);if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}if(APP)APP.keepOn(false);try{wake&&wake.release()}catch(e){}wake=null;
  const r=REC;REC=null;saveRec();NOW=null;
  if(r.p.length>=6){const rec={s:r.s,e:Math.round(Date.now()/1000),p:r.p,km:+(trkLen(r.p)/1000).toFixed(2),at:Date.now()};TRK[r.id]=rec;saveTrk();dbSet("tracks",r.id,rec)}
  else if(!silent)alertRec("움직인 거리가 짧아서 저장하지 않았어요.");
@@ -676,9 +687,11 @@ VIEWS.exp=L=>{const f=L.f;return{sheet:1,title:f.id?"쓴 돈 고치기":"쓴 돈
 VIEWS.tripMenu=L=>({sheet:1,title:tripName(TR[L.a.id]),html:[["editTrip","pencil-simple","여행 정보 고치기"],["tripMemo","copy","메모 쓰기"],["tripShare","paper-plane-tilt","일정 글로 보내기"],["tripIcs","calendar-plus","휴대폰 달력에 넣기"],["tripCopy","calendar-plus","같은 일정으로 새 계획"]].filter(x=>x[0]!=="tripIcs"||(TR[L.a.id].date&&!PREVIEW)).map(([a,i,n])=>`<button class="row" data-a="${a}">${ic(a==="tripCopy"?"copy":a==="tripMemo"?"pencil-simple":i)}<span class="m">${n}</span></button>`).join("")});
 VIEWS.memo=L=>({sheet:1,title:"메모",html:`<label class="f"><textarea class="in" data-b="memo" style="min-height:150px" placeholder="여행 전에 기억할 것" aria-label="메모">${esc(L.f.memo)}</textarea></label>`,foot:`<button class="b p" style="width:100%" data-a="saveMemo">저장</button>`});
 // ---------- album
-function albumHTML(){const all=logs();if(!all.length)return `<div class="hd"><h2>첫 여행을<br>남겨 볼까요?</h2><p>사진을 고르면 날짜와 지역을 알아서 채워 드려요.</p></div><div class="bs pad"><label class="b p" for="pStart">사진으로 시작하기</label><button class="b" data-a="newLog">직접 쓰기</button></div>`;
+// 구글 계정에 저장하지 않으면 기록이 이 휴대폰에만 있으니, 백업한 지 오래됐을 때 한 줄로 알려요
+function bkNudge(n){if(PREVIEW||db)return"";const last=+LS.get("lastBackup",0),d=Math.floor((Date.now()-last)/864e5);return last?d>=30?row("go","set",`백업한 지 ${d}일 지났어요`,"기록은 이 휴대폰에만 있어요"):"":n>=3?row("go","set","아직 백업하지 않았어요","기록은 이 휴대폰에만 있어요"):""}
+function albumHTML(){const all=logs();if(!all.length)return `<div class="hd"><h2>첫 여행을<br>담아 볼까요?</h2><p>사진을 고르면 날짜와 지역을 알아서 채워 드려요.</p></div><div class="bs pad"><label class="b p" for="pStart">사진으로 시작하기</label><button class="b" data-a="newLog">직접 쓰기</button></div>`;
  const ys=[...new Set(all.map(l=>(l.date||"").slice(0,4)))].filter(Boolean);if(!ys.includes(ui.ay))ui.ay="all";
- return `<label class="srch" style="margin-top:2px">${ic("magnifying-glass")}<input class="in" id="aQ" type="search" placeholder="기록에서 찾기" value="${esc(ui.aq)}"></label><div class="chips" style="margin-bottom:6px">${chip("aview",ui.aview==="grid"?"list":"grid","사진만 보기",ui.aview==="grid")}${ys.length>1?[["all","전체"],...ys.map(y=>[y,y+"년"])].map(([v,n])=>chip("ay",v,n,ui.ay===v)).join(""):""}</div><div id="aR">${albumR()}</div>`}
+ return `${bkNudge(all.length)}<label class="srch" style="margin-top:2px">${ic("magnifying-glass")}<input class="in" id="aQ" type="search" placeholder="기록에서 찾기" value="${esc(ui.aq)}"></label><div class="chips" style="margin-bottom:6px">${chip("aview",ui.aview==="grid"?"list":"grid","사진만 보기",ui.aview==="grid")}${ys.length>1?[["all","전체"],...ys.map(y=>[y,y+"년"])].map(([v,n])=>chip("ay",v,n,ui.ay===v)).join(""):""}</div><div id="aR">${albumR()}</div>`}
 function memory(){const t=today();return logs().find(l=>l.date&&l.date.slice(5)===t.slice(5)&&l.date.slice(0,4)<t.slice(0,4))||logs().find(l=>l.date&&l.date<t&&(()=>{const y=t.slice(0,4)-l.date.slice(0,4);if(y<1)return false;const g=gap(l.date.slice(0,4)-0+y+l.date.slice(4),t);return Math.abs(g)<=3})())}
 function albumR(){const q=ui.aq.trim(),ls=logs().filter(l=>(ui.ay==="all"||(l.date||"").startsWith(ui.ay))&&(!q||logText(l).includes(q)));if(!ls.length)return'<p class="no">찾는 기록이 없어요.</p>';
  if(ui.aview==="grid"){const ps=ls.flatMap(l=>(l.photos||[]).map((p,i)=>[l.id,i,photoUrl(p)]));return ps.length?`<div class="phs">${ps.map(([a,i,u])=>`<button data-a="view" data-v="${a}" data-i="${i}">${u?`<img alt="" loading="lazy" src="${esc(u)}">`:""}</button>`).join("")}</div>`:'<p class="no">아직 사진이 없어요.</p>'}
@@ -737,7 +750,7 @@ function statHTML(){const all=logs(),v=visits(),now=today(),Y=+now.slice(0,4),y=
 function renderScreen(){if(ui.screen==="plan")$("scPlan").innerHTML=planHTML();else if(ui.screen==="log"){if(document.activeElement?.id!=="aQ")$("scLog").innerHTML=albumHTML();else $("aR").innerHTML=albumR()}else if(ui.screen==="stat")$("scStat").innerHTML=statHTML();else if(ui.screen==="set")renderSet()}
 function renderSet(){const night=document.documentElement.classList.contains("night"),look=document.documentElement.getAttribute("data-theme")||"pastel",last=+LS.get("lastBackup",0),n=Object.keys(LOGS).length;
  $("tNight").setAttribute("aria-checked",night);$("tTrk").setAttribute("aria-checked",SHOWTRK);document.querySelectorAll("#thm button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===look));
- $("bkRows").innerHTML=(PREVIEW?"":row("bkOut","","백업 파일 만들기",last?`마지막 백업 ${fmtD(iso(new Date(last)))}`:n?"아직 백업한 적이 없어요":"기록, 계획, 사진을 파일 하나로 저장해요"))+row("bkInB","","백업 파일 가져오기","예전 지도에서 내보낸 파일도 돼요");renderTrkList()}
+ $("bkRows").innerHTML=(PREVIEW?"":row("bkOut","","백업 파일 만들기",last?`마지막 백업 ${fmtD(iso(new Date(last)))}`:n?"아직 백업한 적이 없어요":"기록, 계획, 사진을 파일 하나로 저장해요"))+row("bkInB","","백업 파일 가져오기","여행지도에서 만든 백업 파일도 돼요");renderTrkList()}
 // ---------- actions
 const layerOf=el=>LAY.find(L=>L.el.contains(el)),topL=()=>LAY[LAY.length-1],tripL=()=>[...LAY].reverse().find(L=>L.k==="trip"),tripId=()=>tripL()?.a.id;
 const setPath=(o,p,v)=>{const k=p.split("."),z=k.pop();for(const x of k)o=o[x]??={};o[z]=v};
@@ -778,7 +791,10 @@ function saveLog(L){const d=L.f,id=d.id||uid();if(!d.regions.length&&!d.title.tr
  back(nw?LAY.length:1).then(()=>{if(nw){open("log",{id});const f=d.regions.filter(c=>was[c]===1);if(f.length)toast(`${f.map(rn).join(", ")}, 새로 색칠했어요`)}})}
 function tripToLog(id){const t=TR[id],e={};for(const x of t.exp||[])e[x.c]=(e[x.c]||0)+x.a;const its=itemSort(t),mv=its.filter(x=>x.c==="move").map(x=>x.n).join(" "),tr=[["KTX·기차",/KTX|기차|열차|ITX|SRT|무궁화|새마을/],["고속·시외버스",/버스/],["비행기",/비행기|항공|공항/],["배",/여객선|페리|배편/]].filter(([,r])=>r.test(mv)).map(x=>x[0]);
  openEditor({trip:id,title:t.title||"",regions:t.regions||[],date:t.date||today(),date2:t.date2||"",cost:e,transport:tr,stay:{name:its.find(x=>x.c==="stay")?.n||""},plan:its.filter(x=>x.c!=="stay").map(x=>({t:x.t||"",x:x.n,d:x.d}))})}
-const share=async(o,name)=>{try{if(navigator.canShare&&(!o.files||navigator.canShare({files:o.files}))&&navigator.share){await navigator.share(o);return true}}catch(e){if(e.name==="AbortError")return true}
+window.droidToast=s=>toast(s);let appDone=null;window.droidDone=r=>{const f=appDone;appDone=null;if(f)f(r)};
+async function appFile(f,name){const N=786432;APP.begin();for(let i=0;i<f.size;i+=N)APP.part((await blobToData(f.slice(i,i+N))).split(",")[1]);return new Promise(r=>{appDone=r;APP.end(name,f.type)})}
+const share=async(o,name)=>{if(APP){if(!o.files){APP.text(o.text);return true}const r=await appFile(o.files[0],name);if(r==="gallery")toast("갤러리에도 저장했어요");return r!=="fail"}
+ try{if(navigator.canShare&&(!o.files||navigator.canShare({files:o.files}))&&navigator.share){await navigator.share(o);return true}}catch(e){if(e.name==="AbortError")return true}
  if(o.files){const a=document.createElement("a");a.href=URL.createObjectURL(o.files[0]);a.download=name;document.body.append(a);a.click();a.remove();return true}
  try{await navigator.clipboard.writeText(o.text);toast("복사했어요. 원하는 곳에 붙여 넣으세요.")}catch(e){toast("보내지 못했어요")}};
 function tripText(t){const its=itemSort(t);let s=`${tripName(t)}\n${t.date?rangeT(t,1)+", "+nightsT(t):"날짜 미정"}`;for(let d=1;d<=daysOf(t);d++){const a=its.filter(x=>x.d===d);if(!a.length)continue;s+=`\n\n${d}일차${t.date?" "+mdw(addDay(t.date,d-1)):""}\n`+a.map(x=>`${x.t?x.t+" ":""}${x.n}${x.m?` (${x.m})`:""}`).join("\n")}return s}
@@ -820,7 +836,7 @@ const ACT={
  packBase(v){const id=tripId(),t=TR[id];t.pack=(v==="prev"?lastPack(t).map(x=>x.n):PACK).map(n=>({id:uid(),n,ok:0}));saveTrip(id);draw(tripL())},ck(v){const id=tripId(),x=TR[id].pack.find(x=>x.id===v);x.ok=x.ok?0:1;saveTrip(id);draw(tripL())},rmPack(v){const id=tripId();TR[id].pack=TR[id].pack.filter(x=>x.id!==v);saveTrip(id);draw(tripL())},
  addExp(){const id=tripId(),t=TR[id],n=today();sheet("exp",{id},{form:true,f:{a:0,c:"food",m:"",d:n}});topL().el.querySelector("input").focus()},editExp(v){const id=tripId();sheet("exp",{id},{form:true,f:{...TR[id].exp.find(x=>x.id===v)}})},
  async saveExp(){const L=topL(),t=TR[L.a.id],f=L.f;if(!(f.a>0)){toast("금액을 적어 주세요");return}t.exp??=[];if(f.id)t.exp=t.exp.map(x=>x.id===f.id?f:x);else{f.id=uid();t.exp.push(f)}saveTrip(L.a.id);await back()},async delExp(){const L=topL(),t=TR[L.a.id];t.exp=t.exp.filter(x=>x.id!==L.f.id);saveTrip(L.a.id);await back()},
- copy(v){navigator.clipboard?.writeText(v).then(()=>toast("복사했어요"),()=>toast("복사하지 못했어요"))},
+ copy(v){if(APP){APP.copy(v);toast("복사했어요");return}navigator.clipboard?.writeText(v).then(()=>toast("복사했어요"),()=>toast("복사하지 못했어요"))},
  // 기록
  log:v=>open("log",{id:v}),newLog:()=>openEditor({}),newLogAt:v=>openEditor({regions:[v]}),editLog(){const id=topL().a.id;openEditor({id,...LOGS[id]})},
  delLog(){const id=topL().a.id,l=LOGS[id];ask("이 기록을 지울까요?","사진도 함께 지워지고 되돌릴 수 없어요.",async()=>{delete LOGS[id];if(l.trip&&TR[l.trip]){delete TR[l.trip].log;saveTrip(l.trip)}dbSet("logs",id,null);for(const p of l.photos||[])assets.delete(p.id).catch(()=>{});await back(LAY.length);toast("기록을 지웠어요")})},
@@ -841,7 +857,7 @@ const ACT={
  rmTrk(v){ask("이 발자취를 지울까요?","지도에서 이 길이 사라져요.",()=>{delete TRK[v];saveTrk();dbSet("tracks",v,null);refresh()})},
  bkOut:()=>backup(),bkInB:()=>$("bkIn").click(),async install(){const e=INST;if(!e)return;e.prompt();await e.userChoice;INST=null;$("instB").hidden=true},
  shareMap:()=>openCard("map"),logCard:()=>openCard("log",topL().a.id),cardSave:()=>{const L=topL();L.blob&&share({files:[new File([L.blob],L.name,{type:"image/png"})]},L.name)},cardYr(v){const L=topL();L.a.y=v;drawCard(L)}};
-const themeC=()=>{let m=document.querySelector("meta[name=theme-color]");if(m)m.content=getComputedStyle(document.body).backgroundColor};
+const themeC=()=>{let m=document.querySelector("meta[name=theme-color]");if(m)m.content=getComputedStyle(document.body).backgroundColor;if(APP)APP.bars("#"+(m.content.match(/\d+/g)||[255,255,255]).slice(0,3).map(n=>(+n).toString(16).padStart(2,"0")).join(""),document.documentElement.classList.contains("night"))};
 let INST=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();INST=e;$("instB").hidden=false});
 document.addEventListener("click",e=>{const t=e.target;if(window.__mapDrag&&t.closest("#map"))return;
  const el=t.closest("[data-a]");if(el){if(PICK&&el.closest("#map"))return;const f=ACT[el.dataset.a];if(f)f(el.dataset.v,el);return}
@@ -882,12 +898,12 @@ function cover(g,im,x,y,w,h){const s=Math.max(w/im.width,h/im.height),sw=w/s,sh=
 async function drawCard(L){const mini=document.documentElement.getAttribute("data-theme")==="mini",Q=mini?{bg:"#eceff0",land:"#ffffff",rl:"#dfe2e1",pv:"#aab0ae",v1:"#c9dcd3",v2:"#86ab9b",ink:"#1b2220",sub:"#69726f"}:{bg:"#d5e8f0",land:"#fafbf5",rl:"#dadfd4",pv:"#a9b9ae",v1:"#a9dcb9",v2:"#6fbf92",ink:"#17302f",sub:"#4d6a70"};
  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),F=(w,s)=>g.font=`${w} ${s}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
  const text=(s,x,y,w,z,col,max)=>{F(w,z);g.fillStyle=col;g.letterSpacing=(-z*.03)+"px";while(max&&g.measureText(s).width>max&&s.length>2)s=s.slice(0,-2)+"…";g.fillText(s,x,y)};
- try{await Promise.all(["400","600","700"].map(w=>document.fonts.load(`${w} 40px "Pretendard Variable"`,"대한민국여행지도곳")))}catch(e){}
+ try{await Promise.all(["400","600","700"].map(w=>document.fonts.load(`${w} 40px "Pretendard Variable"`,"여모담행지금까다녀온곳번일년에")))}catch(e){}
  const map=async(ls,X,Y,k,o={})=>{const v={};for(const l of ls)for(const r of l.regions||[])v[r]=(v[r]||0)+1;if(o.all)Object.assign(v,visits());const ph=o.photo?regionPhotos(ls):{};g.save();g.translate(X,Y);g.scale(k,k);g.lineJoin="round";
   for(const r of REG){const p=new Path2D(r.d);g.fillStyle=v[r.c]>=2?Q.v2:v[r.c]?Q.v1:Q.land;g.fill(p);if(ph[r.c]&&v[r.c])try{const im=await loadImg(ph[r.c]),b=rbox(r);g.save();g.clip(p);cover(g,im,b.x,b.y,b.w,b.h);g.restore()}catch(e){}g.strokeStyle=v[r.c]?"#ffffff":Q.rl;g.lineWidth=.5;g.stroke(p)}
   g.strokeStyle=Q.pv;g.lineWidth=.8;for(const d of PV)g.stroke(new Path2D(d));g.restore();return Object.keys(v).filter(x=>RB[x]).length};
  if(L.a.k==="map"){g.fillStyle=Q.bg;g.fillRect(0,0,W,H);const ls=logs().filter(l=>!L.a.y||(l.date||"").startsWith(L.a.y));const k=(H-110)/BASE.h*.97;const n=await map(ls,W-70-(BASE.x+BASE.w)*k,60-BASE.y*k,k,{photo:1,all:!L.a.y});
-  text(L.a.y?`${L.a.y}년에 다녀온 곳`:"지금까지 다녀온 곳",64,110,600,38,Q.sub);text(String(n),58,268,700,176,Q.ink);F(700,176);g.letterSpacing="-5.28px";const w=g.measureText(String(n)).width;text("/ 229",72+w,266,500,46,Q.sub);text(`여행 ${ls.length}번, ${ls.reduce((a,l)=>a+daysOf(l),0)}일`,64,330,500,36,Q.sub);text("대한민국 여행지도",64,H-60,600,30,Q.sub);L.name=`여행지도-${L.a.y||today()}.png`}
+  text(L.a.y?`${L.a.y}년에 다녀온 곳`:"지금까지 다녀온 곳",64,110,600,38,Q.sub);text(String(n),58,268,700,176,Q.ink);F(700,176);g.letterSpacing="-5.28px";const w=g.measureText(String(n)).width;text("/ 229",72+w,266,500,46,Q.sub);text(`여행 ${ls.length}번, ${ls.reduce((a,l)=>a+daysOf(l),0)}일`,64,330,500,36,Q.sub);text("여모담",64,H-60,600,30,Q.sub);L.name=`여모담-${L.a.y||today()}.png`}
  else{const l=LOGS[L.a.id],u=photoUrl(coverOf(l));g.fillStyle="#fff";g.fillRect(0,0,W,H);let im=null;try{im=u&&await loadImg(u)}catch(e){}const hh=im?860:640;if(im)cover(g,im,0,0,W,hh);else{g.save();g.beginPath();g.rect(0,0,W,hh);g.clip();g.fillStyle=Q.bg;g.fillRect(0,0,W,hh);const r=RB[l.regions?.[0]];if(r)await map([l],W/2-r.x*7,hh/2-r.y*7,7);g.restore()}
   const mw=250;text(l.title||rns(l.regions)||"여행",64,hh+118,700,70,"#182625",W-128-mw);if(l.oneLine)text(l.oneLine,64,hh+184,400,36,"#182625",W-128-mw);text(rangeT(l,1),64,H-132,400,32,"#5c6b69",W-128-mw);text(rns(l.regions,4),64,H-82,600,32,"#5c6b69",W-128-mw);const k=(H-hh-110)/BASE.h;const y0=hh+55;Q.land="#e9efec";Q.rl="#e9efec";Q.pv="#cfd8d4";Q.v1=Q.v2=mini?"#1f2b28":"#23785f";await map([l],W-60-(BASE.x+BASE.w)*k,y0-BASE.y*k,k);L.name=`${(l.title||"여행").replace(/[\\/:*?"<>|]/g,"")}.png`}
  const b=await new Promise(r=>c.toBlob(r,"image/png"));if(!LAY.includes(L))return;L.url&&URL.revokeObjectURL(L.url);L.blob=b;L.url=URL.createObjectURL(b);draw(L)}
@@ -903,11 +919,12 @@ const idbDel=id=>tx("readwrite",s=>{s.delete(id)});
 async function buildBackup(msg){const ids=[...new Set([...Object.values(LOGS),...Object.values(DR)].flatMap(l=>(l.photos||[]).map(p=>p.id)))],photos={};let i=0,miss=0;for(const id of ids){msg(`사진 모으는 중 ${++i} / ${ids.length}`);try{const b=await idbGet(id);if(b)photos[id]=await blobToData(b);else miss++}catch(e){miss++}}
  return{json:JSON.stringify({app:"kr-travel-map",v:1,at:new Date().toISOString(),places:S,logs:LOGS,marks:MARK,trips:TR,wish:WISH,tracks:TRK,photos}),n:Object.keys(LOGS).length,t:Object.keys(TR).length,p:Object.keys(photos).length,miss}}
 const bkm=t=>$("bkMsg").textContent=t;
-async function backup(){try{const b=await buildBackup(bkm),name=`여행지도-백업-${today()}.json`;await share({files:[new File([b.json],name,{type:"application/json"})],title:name},name);LS.set("lastBackup",Date.now());renderSet();bkm(`기록 ${b.n}개, 계획 ${b.t}개, 사진 ${b.p}장을 담았어요.${b.miss?` 사진 ${b.miss}장은 불러오지 못했어요.`:""}`)}catch(e){bkm("백업을 만들지 못했어요: "+(e&&e.message||""))}}
+async function backup(){try{const b=await buildBackup(bkm),name=`여모담-백업-${today()}.json`;if(await share({files:[new File([b.json],name,{type:"application/json"})],title:name},name)===false){bkm("백업 파일을 저장하지 않았어요.");return}LS.set("lastBackup",Date.now());renderSet();bkm(`기록 ${b.n}개, 계획 ${b.t}개, 사진 ${b.p}장을 담았어요.${b.miss?` 사진 ${b.miss}장은 불러오지 못했어요.`:""}`)}catch(e){bkm("백업을 만들지 못했어요: "+(e&&e.message||""))}}
 async function putAll(o,msg=()=>{}){let n=0;const ps=Object.entries(o.photos||{});for(const[id,d]of ps){msg(`사진 넣는 중 ${++n} / ${ps.length}`);const b=dataToBlob(String(d));try{await idbPut(id,b)}catch(e){if(!PREVIEW)throw e}URLS.set(id,URL.createObjectURL(b))}
  Object.assign(S,o.places||{});Object.assign(LOGS,o.logs||{});Object.assign(MARK,o.marks||{});Object.assign(TR,o.trips||{});Object.assign(WISH,o.wish||{});Object.assign(TRK,o.tracks||{});saveLocal();saveTrk();return ps.length}
-async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="kr-travel-map")throw new Error("여행지도 백업 파일이 아니에요");const n=await putAll(o,bkm);
+async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="kr-travel-map")throw new Error("여모담 백업 파일이 아니에요");const n=await putAll(o,bkm);
  if(db){for(const id in o.places||{})if(byId[id])updPlace(id,{});for(const[c,s]of[["logs",LOGS],["trips",TR],["wish",WISH],["tracks",TRK]])for(const id in o[c]||{})dbSet(c,id,s[id]);for(const c in o.marks||{})if(MARK[c])dbSet("marks",c,{v:true,at:Date.now()});CLOUD.reconcile()}else LS.set("merged",null);
+ const at=Date.parse(o.at);if(at>+LS.get("lastBackup",0)&&at<=Date.now())LS.set("lastBackup",at);
  refresh();bkm(`기록 ${Object.keys(o.logs||{}).length}개, 계획 ${Object.keys(o.trips||{}).length}개, 사진 ${n}장을 가져왔어요.`)}catch(e){bkm("가져오지 못했어요: "+(e&&e.message||""))}}
 $("app").insertAdjacentHTML("beforeend",'<input type="file" id="pStart" accept="image/*" multiple hidden>');
 if(!PREVIEW)try{navigator.storage?.persist?.()}catch(e){}

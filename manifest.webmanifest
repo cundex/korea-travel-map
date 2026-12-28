@@ -1,7 +1,7 @@
 {
-  "name": "대한민국 여행지도",
-  "short_name": "여행지도",
-  "description": "다녀온 시군구를 색칠하고 여행을 기록하는 나만의 지도",
+  "name": "여모담",
+  "short_name": "여모담",
+  "description": "여행의 모든 것을 담다. 다녀온 시군구를 색칠하고 여행을 계획하고 기록해요",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
